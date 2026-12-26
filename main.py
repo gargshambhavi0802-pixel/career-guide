@@ -50,3 +50,53 @@ for tag in total:
         print(tag, percent, "% - strong")
     else:
         print(tag, percent, "% - needs practice")
+
+# <-------------------------- SUGGESTIONS -------------------------->
+percent = {}
+for tag in total:
+    percent[tag] = score[tag] / total[tag] * 100
+
+interest = interest.strip().lower()
+
+import json
+
+with open("courses.json") as file:
+    courses = json.load(file)
+
+level = student_class.strip()
+stream = ""
+if level == "12":
+    stream = input("Your stream? (pcm/pcb/commerce/arts) ").strip().lower()
+
+results = []
+for course in courses:
+    if course["level"] != level:
+        continue
+    if level == "12" and stream not in course["streams"]:
+        continue
+
+    marks = 0
+    for subject, weight in course["weights"].items():
+        marks = marks + percent[subject] * weight
+
+    match = marks * 0.6
+    if interest == course["interest"]:
+        match = match + 40
+    results.append((round(match), course["name"]))
+
+results.sort(reverse=True)
+
+print("\nSuggestions for you")
+for match, name in results[:3]:
+    print(name, "- match score:", match)
+
+tips = {
+    "maths": "Practise 10 questions daily and note your mistakes.",
+    "logic": "Solve one puzzle or number series set daily.",
+    "english": "Read for 15 minutes daily and note new words.",
+}
+
+print("\nHow to improve")
+for tag in percent:
+    if percent[tag] < 70:
+        print(tag, ":", tips[tag])

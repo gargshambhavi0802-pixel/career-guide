@@ -9,16 +9,17 @@ print("Interest:", interest)
 print("hardest subject: ", hard)
 
 questions = [
-    {"q": "What is 15% of 200?", "ans": "30"},
-    {"q": "What comes next: 2, 4, 8, 16, ?",
+    {"tag": "maths", "q": "What is 15% of 200?", "ans": "30"},
+    {"tag": "logic", "q": "What comes next: 2, 4, 8, 16, ?",
      "options": ["a) 20", "b) 24", "c) 32", "d) 64"], "ans": "c"},
-    {"q": "What is the opposite of 'ancient'?",
+    {"tag": "english", "q": "What is the opposite of 'ancient'?",
      "options": ["a) old", "b) modern", "c) historic", "d) past"], "ans": "b"},
-    {"q": "At what simple interest rate per year will money double in 8 years? (number only)", "ans": "12.5"},
-    {"q": "Convert 72 km/hr into m/s. (number only)", "ans": "20"},
+    {"tag": "maths", "q": "At what simple interest rate per year will money double in 8 years? (number only)", "ans": "12.5"},
+    {"tag": "maths", "q": "Convert 72 km/hr into m/s. (number only)", "ans": "20"},
 ]
 
-score = 0
+score = {}
+total = {}
 
 for item in questions:
     print()
@@ -30,7 +31,22 @@ for item in questions:
 
     answer = input("Your answer: ").strip().lower()
 
-    if answer == item["ans"]:
-        score = score + 1
+    tag = item["tag"]
+    if tag not in total:
+        total[tag] = 0
+        score[tag] = 0
 
-print("Your score:", score, "out of", len(questions))
+    total[tag] = total[tag] + 1
+    if answer == item["ans"]:
+        score[tag] = score[tag] + 1
+
+print()
+print("Your result")
+
+for tag in total:
+    percent = round(score[tag] / total[tag] * 100)
+
+    if percent >= 70:
+        print(tag, percent, "% - strong")
+    else:
+        print(tag, percent, "% - needs practice")

@@ -1,72 +1,46 @@
-name = input("What is your name? ")
-student_class = input("Which class are you in? (10 or 12) ")
-interest = input("What do you like? (computers/biology/business/art) ")
-hard = input("which subject you find the hardest? ")
-
-print("Hello", name)
-print("Class:", student_class)
-print("Interest:", interest)
-print("hardest subject: ", hard)
-
-questions = [
-    {"tag": "maths", "q": "What is 15% of 200?", "ans": "30"},
-    {"tag": "logic", "q": "What comes next: 2, 4, 8, 16, ?",
-     "options": ["a) 20", "b) 24", "c) 32", "d) 64"], "ans": "c"},
-    {"tag": "english", "q": "What is the opposite of 'ancient'?",
-     "options": ["a) old", "b) modern", "c) historic", "d) past"], "ans": "b"},
-    {"tag": "maths", "q": "At what simple interest rate per year will money double in 8 years? (number only)", "ans": "12.5"},
-    {"tag": "maths", "q": "Convert 72 km/hr into m/s. (number only)", "ans": "20"},
-]
-
-score = {}
-total = {}
-
-for item in questions:
-    print()
-    print(item["q"])
-
-    if "options" in item:
-        for option in item["options"]:
-            print(option)
-
-    answer = input("Your answer: ").strip().lower()
-
-    tag = item["tag"]
-    if tag not in total:
-        total[tag] = 0
-        score[tag] = 0
-
-    total[tag] = total[tag] + 1
-    if answer == item["ans"]:
-        score[tag] = score[tag] + 1
-
-print()
-print("Your result")
-
-for tag in total:
-    percent = round(score[tag] / total[tag] * 100)
-
-    if percent >= 70:
-        print(tag, percent, "% - strong")
-    else:
-        print(tag, percent, "% - needs practice")
-
-# <-------------------------- SUGGESTIONS -------------------------->
-percent = {}
-for tag in total:
-    percent[tag] = score[tag] / total[tag] * 100
-
-interest = interest.strip().lower()
-
 import json
+
+def ask(prompt, allowed):
+    while True:
+        reply = input(prompt).strip().lower()
+        if reply in allowed:
+            return reply
+        print("Please type one of:", ", ".join(allowed))
+
+name = input("What is your name? ")
+level = ask("Which class are you in? (10/12) ", ["10", "12"])
+streams = ["pcm", "pcb", "commerce", "arts"]
+
+if level == "10":
+    stream = ask("Which stream interests you? (pcm/pcb/commerce/arts/unsure) ", streams + ["unsure"])
+else:
+    stream = ask("Which stream did you have in 11th and 12th? (pcm/pcb/commerce/arts) ", streams)
+
+interest = ask("What do you like? (computers/biology/business/art) ",
+               ["computers", "biology", "business", "art"])
+hard = input("Which subject do you find the hardest? ")
+
+with open("questions.json") as file:
+    sections = json.load(file)
+
+percent = {}
+for section, questions in sections.items():
+    print("\n=====", section.upper(), "SECTION =====")
+    correct = 0
+    for item in questions:
+        print("\n" + item["q"])
+        for option in item.get("options", []):
+            print(option)
+        if input("Your answer: ").strip().lower() == item["ans"]:
+            correct = correct + 1
+    percent[section] = round(correct / len(questions) * 100)
+
+print("\nYour result,", name)
+for section, value in percent.items():
+    print(section, value, "% -", "strong" if value >= 70 else "needs practice")
 
 with open("courses.json") as file:
     courses = json.load(file)
-
-level = student_class.strip()
-stream = ""
-if level == "12":
-    stream = input("Your stream? (pcm/pcb/commerce/arts) ").strip().lower()
 
 results = []
 for course in courses:
@@ -75,28 +49,34 @@ for course in courses:
     if level == "12" and stream not in course["streams"]:
         continue
 
-    marks = 0
+    match = 0
     for subject, weight in course["weights"].items():
-        marks = marks + percent[subject] * weight
+        match = match + percent[subject] * weight * 0.6
 
-    match = marks * 0.6
-    if interest == course["interest"]:
+    if level == "10":
+        if interest == course["interest"]:
+            match = match + 25
+        if stream in course["streams"]:
+            match = match + 15
+    elif interest == course["interest"]:
         match = match + 40
+
     results.append((round(match), course["name"]))
 
 results.sort(reverse=True)
 
 print("\nSuggestions for you")
-for match, name in results[:3]:
-    print(name, "- match score:", match)
+for match, course_name in results[:3]:
+    print(course_name, "- match score:", match)
 
 tips = {
     "maths": "Practise 10 questions daily and note your mistakes.",
-    "logic": "Solve one puzzle or number series set daily.",
+    "logic": "Solve one puzzle set daily.",
     "english": "Read for 15 minutes daily and note new words.",
+    "stats": "Revise mean, median and mode, then practise with real data.",
 }
 
 print("\nHow to improve")
-for tag in percent:
-    if percent[tag] < 70:
-        print(tag, ":", tips[tag])
+for section, value in percent.items():
+    if value < 70:
+        print(section, ":", tips[section])

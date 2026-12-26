@@ -1,11 +1,10 @@
 [
-  {"name": "Science (PCM)", "level": "10", "interest": "computers", "weights": {"maths": 0.6, "logic": 0.4}},
-  {"name": "Science (PCB)", "level": "10", "interest": "biology", "weights": {"logic": 0.5, "english": 0.5}},
-  {"name": "Commerce", "level": "10", "interest": "business", "weights": {"maths": 0.6, "english": 0.4}},
-  {"name": "Humanities", "level": "10", "interest": "art", "weights": {"english": 0.7, "logic": 0.3}},
-
-  {"name": "BTech CSE", "level": "12", "streams": ["pcm"], "interest": "computers", "weights": {"maths": 0.6, "logic": 0.4}},
+  {"name": "Science (PCM)", "level": "10", "streams": ["pcm"], "interest": "computers", "weights": {"maths": 0.5, "logic": 0.3, "stats": 0.2}},
+  {"name": "Science (PCB)", "level": "10", "streams": ["pcb"], "interest": "biology", "weights": {"logic": 0.5, "english": 0.5}},
+  {"name": "Commerce", "level": "10", "streams": ["commerce"], "interest": "business", "weights": {"maths": 0.3, "stats": 0.4, "english": 0.3}},
+  {"name": "Humanities", "level": "10", "streams": ["arts"], "interest": "art", "weights": {"english": 0.7, "logic": 0.3}},
+  {"name": "BTech CSE", "level": "12", "streams": ["pcm"], "interest": "computers", "weights": {"maths": 0.5, "logic": 0.3, "stats": 0.2}},
   {"name": "MBBS", "level": "12", "streams": ["pcb"], "interest": "biology", "weights": {"logic": 0.5, "english": 0.5}},
-  {"name": "BBA", "level": "12", "streams": ["pcm", "pcb", "commerce", "arts"], "interest": "business", "weights": {"maths": 0.5, "english": 0.5}},
+  {"name": "BBA", "level": "12", "streams": ["pcm", "pcb", "commerce", "arts"], "interest": "business", "weights": {"maths": 0.2, "stats": 0.4, "english": 0.4}},
   {"name": "Design (B.Des)", "level": "12", "streams": ["pcm", "pcb", "commerce", "arts"], "interest": "art", "weights": {"logic": 0.6, "english": 0.4}}
 ]

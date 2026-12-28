@@ -74,28 +74,57 @@ def test(name: str = Form(), stream: str = Form(), interest: str = Form()):
 </div></form>
 <script src="/static/test.js"></script>''', "wide")
 
+TIPS = {
+    "maths": "Practise 10 questions daily and note your mistakes.",
+    "logic": "Solve one puzzle set daily.",
+    "english": "Read for 15 minutes daily and note new words.",
+    "stats": "Revise mean, median and mode using real data.",
+}
+
 @app.post("/result", response_class=HTMLResponse)
 async def result(request: Request):
     answers = await request.form()
-    html = f"<h1>Result for {escape(answers['name'])}</h1>"
+
     percent = {}
     for section, questions in load("questions.json").items():
         correct = sum(answers.get(f"{section}_{n}", "").strip().lower() == item["ans"]
                       for n, item in enumerate(questions))
         percent[section] = round(correct / len(questions) * 100)
-        html += f"<p>{section.title()}: {percent[section]}%</p>"
 
     matches = []
     for course in load("courses.json"):
-        if course["level"] == "10":
-            match = sum(percent[s] * w * 0.6 for s, w in course["weights"].items())
-            if answers["interest"] == course["interest"]:
-                match += 25
-            if answers["stream"] in course["streams"]:
-                match += 15
-            matches.append((round(match), course["name"]))
+        if course["level"] != "10":
+            continue
+        match = sum(percent[s] * w * 0.6 for s, w in course["weights"].items())
+        reasons = [f"good score in {s}" for s in course["weights"] if percent[s] >= 70]
+        if answers["interest"] == course["interest"]:
+            match += 25
+            reasons.append("matches your interest")
+        if answers["stream"] in course["streams"]:
+            match += 15
+            reasons.append("it is the stream you like")
+        matches.append((round(match), course["name"], reasons))
+    matches.sort(reverse=True)
 
-    html += "<h2>Suggestions</h2>"
-    for match, course_name in sorted(matches, reverse=True)[:3]:
-        html += f"<p>{course_name}: match score {match}</p>"
+    html = f"<h1>Result for {escape(answers['name'])}</h1><h2>Your scores</h2>"
+    for section, value in percent.items():
+        label = "Strong" if value >= 70 else "Needs practice"
+        html += f"<p>{section.title()}: {value}% ({label})</p><progress value='{value}' max='100'></progress>"
+
+    info = load("info.json")
+    html += "<h2>Top streams for you</h2>"
+    for match, name, reasons in matches[:3]:
+        why = ", ".join(reasons) or "another option to explore"
+        steps = "".join(f"<li>{step}</li>" for step in info.get(name, []))
+        html += f"""<div class="suggestion"><h3>{name}: {match}/100</h3>
+<p>Why: {why}</p>
+<details><summary>See roadmap</summary><ol>{steps}</ol></details></div>"""
+
+    weak = [s for s in percent if percent[s] < 70]
+    if weak:
+        html += "<h2>How to improve</h2>"
+        for section in weak:
+            html += f"<p><b>{section.title()}:</b> {TIPS[section]}</p>"
+
+    html += "<p><small>These are suggestions only. Talk to your parents, teachers or a counsellor before deciding.</small></p>"
     return page(html)

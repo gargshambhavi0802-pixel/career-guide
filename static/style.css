@@ -17,3 +17,6 @@ input[type="radio"] { display: inline; width: auto; margin-right: 8px; }
 .side .box.current { outline: 3px solid orange; }
 .nav button { width: 120px; margin-left: auto; }
 input[type="checkbox"] { display: inline; width: auto; margin: 20px 8px; }
+
+progress { width: 100%; }
+.suggestion { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 12px 0; text-align: left; }

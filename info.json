@@ -1,0 +1,6 @@
+{
+  "Science (PCM)": ["Take Physics, Chemistry, Maths in Class 11", "Prepare for JEE Main or CUET", "Study BTech, BSc or similar"],
+  "Science (PCB)": ["Take Physics, Chemistry, Biology in Class 11", "Prepare for NEET or CUET", "Study MBBS, BDS or BSc"],
+  "Commerce": ["Take Commerce in Class 11", "Prepare for CUET or CA Foundation", "Study BCom, BBA or CA"],
+  "Humanities": ["Take Arts subjects in Class 11", "Prepare for CUET or CLAT", "Study BA or Law"]
+}

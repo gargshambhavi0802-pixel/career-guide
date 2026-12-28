@@ -10,13 +10,27 @@ def ask(prompt, allowed):
 name = input("What is your name? ")
 level = ask("Which class are you in? (10/12) ", ["10", "12"])
 if level == "12":
-    subjects = []
+    all_subjects = ["physics", "chemistry", "maths", "biology", "english",
+                    "computer science", "multimedia", "physical education",
+                    "accountancy", "business studies", "economics",
+                    "history", "political science", "geography", "psychology"]
+
+    for number, subject in enumerate(all_subjects, start=1):
+        print(number, subject)
+
+    numbers = [str(n) for n in range(1, len(all_subjects) + 1)]
     count = int(ask("How many subjects do you have? (5/6) ", ["5", "6"]))
-    for number in range(1, count + 1):
-        subject = input(f"Subject {number}: ").strip().lower()
-        if subject in ["math", "mathematics"]:
-            subject = "maths"
-        subjects.append(subject)
+
+    subjects = []
+    while len(subjects) < count:
+        choice = int(ask(f"Number of subject {len(subjects) + 1}: ", numbers))
+        subject = all_subjects[choice - 1]
+        if subject in subjects:
+            print("You already added that.")
+        else:
+            subjects.append(subject)
+
+    print("Your subjects:", ", ".join(subjects))
 
     interest = ask("What do you like? (computers/biology/business/art) ",
                    ["computers", "biology", "business", "art"])

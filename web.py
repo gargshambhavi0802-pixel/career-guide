@@ -31,7 +31,16 @@ def form_page():
 @app.post("/start", response_class=HTMLResponse)
 def start(name: str = Form(), level: str = Form(), stream: str = Form(), interest: str = Form()):
     if level == "12":
-        return page("<h1>Class 12 page coming soon</h1>")
+                subjects = ["physics", "chemistry", "maths", "biology", "english",
+                    "computer science", "multimedia", "physical education",
+                    "accountancy", "business studies", "economics",
+                    "history", "political science", "geography", "psychology"]
+                boxes = "".join(
+            f'<label><input type="checkbox" name="subjects" value="{s}"> {s.title()}</label><br>'
+            for s in subjects)
+                return page(f'''<h1>Select your 5 or 6 subjects</h1>
+<form action="/exams" method="post">{hidden({"interest": interest})}
+<div class="rules">{boxes}</div><button>Show my options</button></form>''')
     data = hidden({"name": name, "stream": stream, "interest": interest})
     return page(f'''<h1>Aptitude Test</h1>
 <ul class="rules">
@@ -127,4 +136,19 @@ async def result(request: Request):
             html += f"<p><b>{section.title()}:</b> {TIPS[section]}</p>"
 
     html += "<p><small>These are suggestions only. Talk to your parents, teachers or a counsellor before deciding.</small></p>"
+    return page(html)
+
+@app.post("/exams", response_class=HTMLResponse)
+def show_exams(interest: str = Form(), subjects: list[str] = Form(default=[])):
+    if len(subjects) not in [5, 6]:
+        return page("<h1>Please select 5 or 6 subjects</h1><p>Press your browser's Back button.</p>")
+
+    html = "<h1>Exams you can look at</h1>"
+    for exam in load("exams.json"):
+        if all(s in subjects for s in exam["needs"]) and interest in exam["interests"]:
+            html += f'''<div class="suggestion"><h3>{exam["exam"]}</h3>
+<p>Courses: {exam["courses"]}</p>
+<a href="{exam["practice"]}" target="_blank">Practice here</a></div>'''
+
+    html += "<p><small>Check the latest eligibility on the official website before applying.</small></p>"
     return page(html)

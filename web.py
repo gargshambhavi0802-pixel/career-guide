@@ -1,3 +1,4 @@
+from database import save_result
 import json
 from html import escape
 from fastapi import FastAPI, Form, Request
@@ -99,7 +100,8 @@ async def result(request: Request):
         correct = sum(answers.get(f"{section}_{n}", "").strip().lower() == item["ans"]
                       for n, item in enumerate(questions))
         percent[section] = round(correct / len(questions) * 100)
-
+    
+    save_result(answers["name"], answers["stream"], answers["interest"], percent)
     matches = []
     for course in load("courses.json"):
         if course["level"] != "10":

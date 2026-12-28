@@ -29,7 +29,7 @@ document.getElementById("finish").onclick = e => {
   if (!confirm("Submit the test?")) e.preventDefault();
 };
 
-const end = Date.now() + 20 * 1000;
+const end = Date.now() + 60 * 1000;
 function tick() {
   const left = Math.max(0, Math.round((end - Date.now()) / 1000));
   const s = String(left % 60).padStart(2, "0");

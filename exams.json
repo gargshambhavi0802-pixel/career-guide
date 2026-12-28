@@ -1,0 +1,6 @@
+[
+  {"exam": "JEE Main", "needs": ["physics", "chemistry", "maths"], "interests": ["computers"], "courses": "BTech / BE", "practice": "https://nta.ac.in/Quiz"},
+  {"exam": "NEET UG", "needs": ["physics", "chemistry", "biology"], "interests": ["biology"], "courses": "MBBS / BDS", "practice": "https://nta.ac.in/Quiz"},
+  {"exam": "CUET UG", "needs": [], "interests": ["computers", "biology", "business", "art"], "courses": "BA / BSc / BCom and more", "practice": "https://nta.ac.in/Quiz"},
+  {"exam": "CLAT", "needs": [], "interests": ["business", "art"], "courses": "Law", "practice": "https://consortiumofnlus.ac.in"}
+]

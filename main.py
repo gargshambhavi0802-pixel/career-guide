@@ -9,6 +9,30 @@ def ask(prompt, allowed):
 
 name = input("What is your name? ")
 level = ask("Which class are you in? (10/12) ", ["10", "12"])
+if level == "12":
+    subjects = []
+    count = int(ask("How many subjects do you have? (5/6) ", ["5", "6"]))
+    for number in range(1, count + 1):
+        subject = input(f"Subject {number}: ").strip().lower()
+        if subject in ["math", "mathematics"]:
+            subject = "maths"
+        subjects.append(subject)
+
+    interest = ask("What do you like? (computers/biology/business/art) ",
+                   ["computers", "biology", "business", "art"])
+
+    with open("exams.json") as file:
+        exams = json.load(file)
+
+    print("\nExams you can look at")
+    for exam in exams:
+        has_subjects = all(s in subjects for s in exam["needs"])
+        if has_subjects and interest in exam["interests"]:
+            print("\n" + exam["exam"], "-", exam["courses"])
+            print("Practice:", exam["practice"])
+
+    print("\nCheck the latest eligibility on the official website before applying.")
+    raise SystemExit
 streams = ["pcm", "pcb", "commerce", "arts"]
 
 if level == "10":

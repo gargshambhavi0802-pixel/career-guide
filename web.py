@@ -2,7 +2,7 @@ import os
 import secrets
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
-from database import save_result, create_user, check_user
+from database import save_result, create_user, check_user, get_results
 import json
 from html import escape
 from fastapi import FastAPI, Form, Request
@@ -114,7 +114,7 @@ async def result(request: Request):
                       for n, item in enumerate(questions))
         percent[section] = round(correct / len(questions) * 100)
     
-    save_result(answers["name"], answers["stream"], answers["interest"], percent)
+    save_result(request.session["email"], answers["name"], answers["stream"], answers["interest"], percent)
     matches = []
     for course in load("courses.json"):
         if course["level"] != "10":
@@ -151,6 +151,7 @@ async def result(request: Request):
             html += f"<p><b>{section.title()}:</b> {TIPS[section]}</p>"
 
     html += "<p><small>These are suggestions only. Talk to your parents, teachers or a counsellor before deciding.</small></p>"
+    html += "<a class='button' href='/my-results'>My results</a>"
     return page(html)
 
 @app.post("/exams", response_class=HTMLResponse)
@@ -195,3 +196,17 @@ def login(request: Request, email: str = Form(), password: str = Form()):
         return HTMLResponse(page("<h1>Wrong email or password</h1><a href='/login'>Try again</a>"))
     request.session["email"] = email.strip().lower()
     return RedirectResponse("/form", status_code=303)
+
+@app.get("/my-results", response_class=HTMLResponse)
+def my_results(request: Request):
+    html = "<h1>My results</h1>"
+    for name, scores, created in get_results(request.session["email"]):
+        marks = ", ".join(f"{s.title()}: {v}%" for s, v in json.loads(scores).items())
+        html += f"<div class='suggestion'><h3>{escape(name)}</h3><p>{created}</p><p>{marks}</p></div>"
+    html += "<a class='button' href='/form'>Take another test</a><a href='/logout'>Log out</a>"
+    return page(html)
+
+@app.get("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse("/", status_code=303)

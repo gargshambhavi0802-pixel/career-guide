@@ -8,19 +8,26 @@ def connect():
     db = sqlite3.connect("career.db")
     db.execute("""CREATE TABLE IF NOT EXISTS results (
         id INTEGER PRIMARY KEY,
-        name TEXT, stream TEXT, interest TEXT, scores TEXT,
+        email TEXT, name TEXT, stream TEXT, interest TEXT, scores TEXT,
         created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
     db.execute("""CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY,
         email TEXT UNIQUE, salt BLOB, password_hash BLOB)""")
     return db
 
-def save_result(name, stream, interest, scores):
+def save_result(email, name, stream, interest, scores):
     db = connect()
-    db.execute("INSERT INTO results (name, stream, interest, scores) VALUES (?, ?, ?, ?)",
-               (name, stream, interest, json.dumps(scores)))
+    db.execute("INSERT INTO results (email, name, stream, interest, scores) VALUES (?, ?, ?, ?, ?)",
+               (email, name, stream, interest, json.dumps(scores)))
     db.commit()
     db.close()
+
+def get_results(email):
+    db = connect()
+    rows = db.execute("""SELECT name, scores, datetime(created, '+5 hours', '+30 minutes')
+                         FROM results WHERE email = ? ORDER BY id DESC""", (email,)).fetchall()
+    db.close()
+    return rows
 
 def create_user(email, password):
     salt = os.urandom(16)

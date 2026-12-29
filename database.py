@@ -1,3 +1,5 @@
+import hashlib
+import os
 import sqlite3
 import json
 
@@ -7,6 +9,9 @@ def connect():
         id INTEGER PRIMARY KEY,
         name TEXT, stream TEXT, interest TEXT, scores TEXT,
         created TIMESTAMP DEFAULT CURRENT_TIMESTAMP)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        email TEXT UNIQUE, salt BLOB, password_hash BLOB)""")
     return db
 
 def save_result(name, stream, interest, scores):
@@ -15,3 +20,17 @@ def save_result(name, stream, interest, scores):
                (name, stream, interest, json.dumps(scores)))
     db.commit()
     db.close()
+
+def create_user(email, password):
+    salt = os.urandom(16)
+    password_hash = hashlib.scrypt(password.encode(), salt=salt, n=16384, r=8, p=1)
+    db = connect()
+    try:
+        db.execute("INSERT INTO users (email, salt, password_hash) VALUES (?, ?, ?)",
+                   (email.strip().lower(), salt, password_hash))
+        db.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        db.close()

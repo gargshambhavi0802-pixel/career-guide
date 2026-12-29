@@ -1,4 +1,4 @@
-from database import save_result
+from database import save_result, create_user
 import json
 from html import escape
 from fastapi import FastAPI, Form, Request
@@ -154,3 +154,18 @@ def show_exams(interest: str = Form(), subjects: list[str] = Form(default=[])):
 
     html += "<p><small>Check the latest eligibility on the official website before applying.</small></p>"
     return page(html)
+
+@app.get("/signup", response_class=HTMLResponse)
+def signup_page():
+    return page('''<h1>Sign up</h1><form action="/signup" method="post">
+<input type="email" name="email" placeholder="Email" required>
+<input type="password" name="password" placeholder="Password (8+ characters)" minlength="8" required>
+<button>Create account</button></form>''')
+
+@app.post("/signup", response_class=HTMLResponse)
+def signup(email: str = Form(), password: str = Form()):
+    if len(password) < 8:
+        return page("<h1>Password is too short</h1><a href='/signup'>Try again</a>")
+    if not create_user(email, password):
+        return page("<h1>This email is already registered</h1><a href='/signup'>Try again</a>")
+    return page("<h1>Account created!</h1><a class='button' href='/form'>Continue</a>")

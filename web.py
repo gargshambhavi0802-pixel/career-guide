@@ -1,4 +1,8 @@
-from database import save_result, create_user
+import os
+import secrets
+from fastapi.responses import RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
+from database import save_result, create_user, check_user
 import json
 from html import escape
 from fastapi import FastAPI, Form, Request
@@ -7,6 +11,15 @@ from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    public = path in ["/", "/login", "/signup"] or path.startswith("/static")
+    if not public and "email" not in request.session:
+        return RedirectResponse("/login", status_code=303)
+    return await call_next(request)
+
+app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or secrets.token_hex(32))
 
 def load(filename):
     with open(filename) as file:
@@ -162,10 +175,23 @@ def signup_page():
 <input type="password" name="password" placeholder="Password (8+ characters)" minlength="8" required>
 <button>Create account</button></form>''')
 
-@app.post("/signup", response_class=HTMLResponse)
-def signup(email: str = Form(), password: str = Form()):
-    if len(password) < 8:
-        return page("<h1>Password is too short</h1><a href='/signup'>Try again</a>")
-    if not create_user(email, password):
-        return page("<h1>This email is already registered</h1><a href='/signup'>Try again</a>")
-    return page("<h1>Account created!</h1><a class='button' href='/form'>Continue</a>")
+@app.post("/signup")
+def signup(request: Request, email: str = Form(), password: str = Form()):
+    if len(password) < 8 or not create_user(email, password):
+        return HTMLResponse(page("<h1>Could not sign up</h1><p>Use a new email and 8+ characters.</p><a href='/signup'>Try again</a>"))
+    request.session["email"] = email.strip().lower()
+    return RedirectResponse("/form", status_code=303)
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page():
+    return page('''<h1>Log in</h1><form action="/login" method="post">
+<input type="email" name="email" placeholder="Email" required>
+<input type="password" name="password" placeholder="Password" required>
+<button>Log in</button></form>''')
+
+@app.post("/login")
+def login(request: Request, email: str = Form(), password: str = Form()):
+    if not check_user(email, password):
+        return HTMLResponse(page("<h1>Wrong email or password</h1><a href='/login'>Try again</a>"))
+    request.session["email"] = email.strip().lower()
+    return RedirectResponse("/form", status_code=303)

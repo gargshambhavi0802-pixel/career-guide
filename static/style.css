@@ -20,3 +20,6 @@ input[type="checkbox"] { display: inline; width: auto; margin: 20px 8px; }
 
 progress { width: 100%; }
 .suggestion { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin: 12px 0; text-align: left; }
+
+.topnav { position: fixed; top: 20px; right: 30px; }
+.topnav a { margin-left: 15px; padding: 8px 16px; background: #4f46e5; color: white; border-radius: 6px; text-decoration: none; }

@@ -1,3 +1,4 @@
+import hmac
 import hashlib
 import os
 import sqlite3
@@ -34,3 +35,13 @@ def create_user(email, password):
         return False
     finally:
         db.close()
+
+def check_user(email, password):
+    db = connect()
+    row = db.execute("SELECT salt, password_hash FROM users WHERE email = ?",
+                     (email.strip().lower(),)).fetchone()
+    db.close()
+    if row is None:
+        return False
+    attempt = hashlib.scrypt(password.encode(), salt=row[0], n=16384, r=8, p=1)
+    return hmac.compare_digest(attempt, row[1])

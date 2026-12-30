@@ -43,3 +43,6 @@ body:has(.exam) { background: #111; padding-top: 30px; }
 body:has(.exam) { margin: 0; padding: 0; }
 .card.exam { width: 100%; max-width: 100%; min-height: 100vh; border-radius: 0; box-sizing: border-box; }
 .exam .main { font-size: 20px; }
+
+.exam .option.right, .exam .box.right { border: 1px solid #3c9d5b; background: #12351f; }
+.exam .option.wrong, .exam .box.wrong { border: 1px solid #d9534f; background: #3d1717; }

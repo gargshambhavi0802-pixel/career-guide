@@ -181,65 +181,82 @@ async def result(request: Request):
     if profile is None:
         return go("/form")
     name, level, stream, interest = profile
-    answers = await request.form()
-
-    percent = {}
+    form = await request.form()
+    percent, answers = {}, {}
     for section, questions in load("questions.json").items():
-        correct = sum(answers.get(f"{section}_{n}", "").strip().lower() == item["ans"]
-                      for n, item in enumerate(questions))
+        correct = 0
+        for n, item in enumerate(questions):
+            key = f"{section}_{n}"
+            answers[key] = form.get(key, "").strip().lower()
+            correct += answers[key] == item["ans"]
         percent[section] = round(correct / len(questions) * 100)
-    save_result(email, name, stream, interest, percent)
+    result_id = save_result(email, name, stream, interest, percent, answers)
+    return go(f"/done/{result_id}")
 
-    matches = []
-    for course in load("courses.json"):
-        if course["level"] != "10":
-            continue
-        match = sum(percent[s] * w * 0.6 for s, w in course["weights"].items())
-        reasons = [f"good score in {s}" for s in course["weights"] if percent[s] >= 70]
-        if interest == course["interest"]:
-            match += 25
-            reasons.append("matches your interest")
-        if stream in course["streams"]:
-            match += 15
-            reasons.append("it is the stream you like")
-        matches.append((round(match), course["name"], reasons))
-    matches.sort(reverse=True)
+@app.get("/done/{result_id}", response_class=HTMLResponse)
+def done(result_id: int):
+    return page(f'''<h1>Test submitted 🎉</h1>
+<a class="button" href="/review/{result_id}">See result</a>
+<a class="button" href="/suggestions">See suggestions</a>
+<a href="/dashboard">Dashboard</a>''')
 
-    html = f"<h1>Result for {escape(name)}</h1><h2>Your scores</h2>"
-    for section, value in percent.items():
-        label = "Strong" if value >= 70 else "Needs practice"
-        html += f"<p>{section.title()}: {value}% ({label})</p><progress value='{value}' max='100'></progress>"
-
-    info = load("info.json")
-    html += "<h2>Top streams for you</h2>"
-    for match, course_name, reasons in matches[:3]:
-        why = ", ".join(reasons) or "another option to explore"
-        steps = "".join(f"<li>{step}</li>" for step in info.get(course_name, []))
-        html += f'''<div class="suggestion"><h3>{course_name}: {match}/100</h3>
-<p>Why: {why}</p>
-<details><summary>See roadmap</summary><ol>{steps}</ol></details></div>'''
-
-    weak = [s for s in percent if percent[s] < 70]
-    if weak:
-        html += "<h2>How to improve</h2>"
-        for section in weak:
-            html += f"<p><b>{section.title()}:</b> {TIPS[section]}</p>"
-    html += "<p><small>These are suggestions only. Talk to your parents, teachers or a counsellor.</small></p>"
-    html += "<a class='button' href='/dashboard'>Back to dashboard</a>"
-    return HTMLResponse(page(html))
+@app.get("/review/{result_id}", response_class=HTMLResponse)
+def review(request: Request, result_id: int):
+    row = next((r for r in get_results(request.session["email"]) if r[0] == result_id), None)
+    if row is None:
+        return go("/dashboard")
+    percent, answers = json.loads(row[1]), json.loads(row[2])
+    summary = " | ".join(f"{s.title()}: {v}%" for s, v in percent.items())
+    tips = "".join(f"<p><b>{s.title()}:</b> {TIPS[s]}</p>" for s, v in percent.items() if v < 70)
+    slides, palette, i = "", "", 0
+    for section, questions in load("questions.json").items():
+        palette += f"<h4>{section.title()}</h4>"
+        for n, item in enumerate(questions):
+            mine = answers.get(f"{section}_{n}", "")
+            state = "skipped" if not mine else "right" if mine == item["ans"] else "wrong"
+            slides += f'<div class="slide" hidden><h3>{section.title()}: Question {i+1}</h3><p>{escape(item["q"])}</p>'
+            if "options" in item:
+                for option in item["options"]:
+                    mark = "right" if option[0] == item["ans"] else "wrong" if option[0] == mine else ""
+                    slides += f'<div class="option {mark}">{escape(option)}</div>'
+            else:
+                slides += f'<div class="option {state}">Your answer: {escape(mine) or "not answered"}</div><div class="option right">Correct answer: {item["ans"]}</div>'
+            slides += f'<p><b>Solution:</b> {escape(item.get("solution", ""))}</p></div>'
+            palette += f'<button type="button" class="box {state}">{i+1}</button>'
+            i += 1
+    return page(f'''<h2>{summary}</h2>
+<div class="layout"><div class="main">{slides}
+<div class="nav"><button id="prev">Previous</button><button id="next">Next</button></div>
+{tips}<a href="/dashboard">Back to dashboard</a></div>
+<div class="side"><div class="panel">{palette}</div></div></div>
+<script src="/static/review.js"></script>''', "exam")
 
 @app.get("/my-results", response_class=HTMLResponse)
 def my_results(request: Request):
     html = "<h1>My results</h1>"
-    for name, scores, created in get_results(request.session["email"]):
-        marks = ", ".join(f"{s.title()}: {v}%" for s, v in json.loads(scores).items())
-        html += f"<div class='suggestion'><h3>{escape(name)}</h3><p>{created}</p><p>{marks}</p></div>"
-    html += "<a class='button' href='/dashboard'>Back</a>"
-    return page(html)
+    for result_id, scores, answers, created in get_results(request.session["email"]):
+        html += f'<a class="button" href="/review/{result_id}">{created}</a>'
+    return page(html + "<a href='/dashboard'>Back</a>")
 
 @app.get("/suggestions", response_class=HTMLResponse)
-def suggestions():
-    return page("<h1>Suggestions</h1><p>Coming soon</p><a href='/dashboard'>Back</a>")
+def suggestions(request: Request):
+    rows = get_results(request.session["email"])
+    if not rows:
+        return page("<h1>Take a test first</h1><a href='/dashboard'>Back</a>")
+    name, level, stream, interest = get_profile(request.session["email"])
+    percent = json.loads(rows[0][1])
+    matches = []
+    for course in load("courses.json"):
+        if course["level"] == "10":
+            match = sum(percent[s] * w * 0.6 for s, w in course["weights"].items())
+            match += 25 * (interest == course["interest"]) + 15 * (stream in course["streams"])
+            matches.append((round(match), course["name"]))
+    info = load("info.json")
+    html = "<h1>Your stream suggestions</h1>"
+    for match, course_name in sorted(matches, reverse=True)[:3]:
+        steps = "".join(f"<li>{step}</li>" for step in info.get(course_name, []))
+        html += f'<div class="suggestion"><h3>{course_name}: {match}/100</h3><ol>{steps}</ol></div>'
+    return page(html + "<p><small>Suggestions only. Talk to a counsellor too.</small></p><a href='/dashboard'>Back</a>")
 
 @app.post("/exams", response_class=HTMLResponse)
 def show_exams(interest: str = Form(), subjects: list[str] = Form(default=[])):

@@ -1,19 +1,19 @@
 {
-  "maths": [
-    {"q": "What is 15% of 200?", "ans": "30"},
-    {"q": "At what simple interest rate per year will money double in 8 years? (number only)", "ans": "12.5"},
-    {"q": "Convert 72 km/hr into m/s. (number only)", "ans": "20"}
-  ],
-  "logic": [
-    {"q": "What comes next: 2, 4, 8, 16, ?", "options": ["a) 20", "b) 24", "c) 32", "d) 64"], "ans": "c"},
-    {"q": "Which is the odd one out?", "options": ["a) apple", "b) mango", "c) carrot", "d) banana"], "ans": "c"}
-  ],
-  "english": [
-    {"q": "What is the opposite of 'ancient'?", "options": ["a) old", "b) modern", "c) historic", "d) past"], "ans": "b"},
-    {"q": "She ___ to school every day.", "options": ["a) go", "b) goes", "c) going", "d) gone"], "ans": "b"}
-  ],
-  "stats": [
-    {"q": "What is the average of 2, 4, 6, 8, 10?", "ans": "6"},
-    {"q": "What is the median of 3, 9, 1, 7, 5?", "ans": "5"}
-  ]
+ "maths": [
+  {"q": "What is 15% of 200?", "ans": "30", "solution": "15/100 × 200 = 30"},
+  {"q": "At what simple interest rate per year will money double in 8 years? (number only)", "ans": "12.5", "solution": "Interest must be 100% in 8 years, so 100/8 = 12.5"},
+  {"q": "Convert 72 km/hr into m/s. (number only)", "ans": "20", "solution": "72 × 5/18 = 20"}
+ ],
+ "logic": [
+  {"q": "What comes next: 2, 4, 8, 16, ?", "options": ["a) 20", "b) 24", "c) 32", "d) 64"], "ans": "c", "solution": "Each number doubles: 16 × 2 = 32"},
+  {"q": "Which is the odd one out?", "options": ["a) apple", "b) mango", "c) carrot", "d) banana"], "ans": "c", "solution": "Carrot is a vegetable, the others are fruits."}
+ ],
+ "english": [
+  {"q": "What is the opposite of 'ancient'?", "options": ["a) old", "b) modern", "c) historic", "d) past"], "ans": "b", "solution": "Ancient means very old, so the opposite is modern."},
+  {"q": "She ___ to school every day.", "options": ["a) go", "b) goes", "c) going", "d) gone"], "ans": "b", "solution": "With 'she' in the simple present, we add -es: goes."}
+ ],
+ "stats": [
+  {"q": "What is the average of 2, 4, 6, 8, 10?", "ans": "6", "solution": "Sum is 30, and 30/5 = 6"},
+  {"q": "What is the median of 3, 9, 1, 7, 5?", "ans": "5", "solution": "In order: 1, 3, 5, 7, 9. The middle one is 5."}
+ ]
 }

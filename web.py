@@ -146,22 +146,32 @@ def test():
         palette += f"<h4>{section.title()}</h4>"
         for n, item in enumerate(questions):
             key = f"{section}_{n}"
-            slides += f'<div class="slide" hidden><h3>{section.title()}</h3><p>Q{i+1}. {escape(item["q"])}</p>'
+            slides += f'<div class="slide" hidden><h3>{section.title()}: Question {i+1}</h3><p>{escape(item["q"])}</p>'
             if "options" in item:
                 for option in item["options"]:
-                    slides += f'<label><input type="radio" name="{key}" value="{option[0]}">{escape(option)}</label><br>'
+                    slides += f'<label class="option"><input type="radio" name="{key}" value="{option[0]}">{escape(option)}</label>'
             else:
-                slides += f'<input type="text" name="{key}" autocomplete="off">'
+                slides += f'<input type="text" name="{key}" placeholder="Type your answer" autocomplete="off">'
             slides += '<label><input type="checkbox" class="review">Mark for review</label></div>'
             palette += f'<button type="button" class="box">{i+1}</button>'
             i += 1
+
+    timer = "".join(f'<div><b id="{unit}">0</b><br>{unit.title()}</div>'
+                    for unit in ["hours", "minutes", "seconds"])
     return page(f'''<form id="test" action="/result" method="post">
 <div class="layout">
-<div class="main"><h2 id="timer"></h2>{slides}
-<div class="nav"><button type="button" id="next">Next</button></div></div>
-<div class="side">{palette}<button id="finish">Submit test</button></div>
-</div></form>
-<script src="/static/test.js"></script>''', "wide")
+<div class="main">{slides}
+<div class="nav">
+<button type="button" id="prev">Previous</button>
+<button type="button" id="next">Next</button>
+<button id="finish">Submit</button>
+</div></div>
+<div class="side">
+<div class="panel">Time left<div class="timer">{timer}</div></div>
+<div class="panel">Question palette{palette}</div>
+<p><small>🟩 Answered 🟪 Review 🟧 Current ⬜ Unanswered</small></p>
+</div></div></form>
+<script src="/static/test.js?v=3"></script>''', "exam")
 
 # ---------- results ----------
 @app.post("/result")

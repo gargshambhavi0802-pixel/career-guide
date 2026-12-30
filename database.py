@@ -13,6 +13,8 @@ def connect():
     db.execute("""CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY,
         email TEXT UNIQUE, salt BLOB, password_hash BLOB)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS profiles (
+        email TEXT PRIMARY KEY, name TEXT, level TEXT, stream TEXT, interest TEXT)""")
     return db
 
 def save_result(email, name, stream, interest, scores):
@@ -52,3 +54,17 @@ def check_user(email, password):
         return False
     attempt = hashlib.scrypt(password.encode(), salt=row[0], n=16384, r=8, p=1)
     return hmac.compare_digest(attempt, row[1])
+
+def save_profile(email, name, level, stream, interest):
+    db = connect()
+    db.execute("INSERT OR REPLACE INTO profiles VALUES (?, ?, ?, ?, ?)",
+               (email, name, level, stream, interest))
+    db.commit()
+    db.close()
+
+def get_profile(email):
+    db = connect()
+    row = db.execute("SELECT name, level, stream, interest FROM profiles WHERE email = ?",
+                     (email,)).fetchone()
+    db.close()
+    return row

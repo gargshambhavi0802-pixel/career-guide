@@ -181,7 +181,7 @@ def signup(request: Request, email: str = Form(), password: str = Form()):
     if len(password) < 8 or not create_user(email, password):
         return HTMLResponse(page("<h1>Could not sign up</h1><p>Use a new email and 8+ characters.</p><a href='/signup'>Try again</a>"))
     request.session["email"] = email.strip().lower()
-    return RedirectResponse("/form", status_code=303)
+    return RedirectResponse("/dashboard", status_code=303)
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page():
@@ -195,7 +195,7 @@ def login(request: Request, email: str = Form(), password: str = Form()):
     if not check_user(email, password):
         return HTMLResponse(page("<h1>Wrong email or password</h1><a href='/login'>Try again</a>"))
     request.session["email"] = email.strip().lower()
-    return RedirectResponse("/form", status_code=303)
+    return RedirectResponse("/dashboard", status_code=303)
 
 @app.get("/my-results", response_class=HTMLResponse)
 def my_results(request: Request):
@@ -208,5 +208,28 @@ def my_results(request: Request):
 
 @app.get("/logout")
 def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse("/", status_code=303)
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard():
+    return page('''<h1>Your dashboard</h1>
+<div class="menu">
+<a class="button" href="/form">Take test</a>
+<a class="button" href="/my-results">My results</a>
+<a class="button" href="/suggestions">Suggestions</a>
+<a class="button" href="/logout">Log out</a>
+</div>''', "wide")
+
+@app.get("/my-results", response_class=HTMLResponse)
+def results_soon():
+    return page("<h1>My results</h1><p>Coming soon</p><a href='/dashboard'>Back</a>")
+
+@app.get("/suggestions", response_class=HTMLResponse)
+def suggestions_soon():
+    return page("<h1>Suggestions</h1><p>Coming soon</p><a href='/dashboard'>Back</a>")
+
+@app.get("/logout")
+def sign_out(request: Request):
     request.session.clear()
     return RedirectResponse("/", status_code=303)

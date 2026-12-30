@@ -93,16 +93,28 @@ def save_details(request: Request, name: str = Form(), level: str = Form(),
 
 @app.get("/dashboard")
 def dashboard(request: Request):
-    profile = get_profile(request.session["email"])
+    email = request.session["email"]
+    profile = get_profile(email)
     if profile is None:
         return go("/form")
+
+    charts = "<p>Take your first test to see your graphs.</p>"
+    rows = get_results(email)[::-1]   # oldest first
+    if rows:
+        data = json.dumps([{"date": row[3][:16], "scores": json.loads(row[1])} for row in rows])
+        charts = f'''<h3>Latest test</h3><canvas id="latest"></canvas>
+<h3>Your progress</h3><canvas id="progress"></canvas>
+<script type="application/json" id="data">{data}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/dashboard.js"></script>'''
+
     return HTMLResponse(page(f'''<h1>Hello {escape(profile[0])}</h1>
 <div class="menu">
 <a class="button" href="/take-test">Take test</a>
 <a class="button" href="/my-results">My results</a>
 <a class="button" href="/suggestions">Suggestions</a>
 <a class="button" href="/logout">Log out</a>
-</div><a href="/form">Edit my details</a>''', "wide"))
+</div>{charts}<a href="/form">Edit my details</a>''', "wide"))
 
 # ---------- test ----------
 @app.get("/take-test")

@@ -22,6 +22,8 @@ async def require_login(request: Request, call_next):
 
 app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or secrets.token_hex(32))
 
+MAX_ATTEMPTS = 3
+
 TIPS = {
     "maths": "Practise 10 questions daily and note your mistakes.",
     "logic": "Solve one puzzle set daily.",
@@ -30,17 +32,23 @@ TIPS = {
 }
 
 def load(filename):
-    with open(filename) as file:
+    with open(filename, encoding="utf-8") as file:
         return json.load(file)
 
 def page(content, size=""):
     return f'''<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>Career Guide</title>
-<link rel="stylesheet" href="/static/style.css"></head>
+<link rel="stylesheet" href="/static/style.css?v=3"></head>
 <body><div class="card {size}">{content}</div></body></html>'''
 
 def go(path):
     return RedirectResponse(path, status_code=303)
+
+def no_attempts_left(email):
+    return len(get_results(email)) >= MAX_ATTEMPTS
+
+def limit_page():
+    return HTMLResponse(page("<h1>You have used all 3 attempts</h1><a href='/dashboard'>Back</a>"))
 
 @app.get("/")
 def home():
@@ -119,7 +127,8 @@ def dashboard(request: Request):
 # ---------- test ----------
 @app.get("/take-test")
 def take_test(request: Request):
-    profile = get_profile(request.session["email"])
+    email = request.session["email"]
+    profile = get_profile(email)
     if profile is None:
         return go("/form")
     name, level, stream, interest = profile
@@ -135,10 +144,14 @@ def take_test(request: Request):
 <form action="/exams" method="post">
 <input type="hidden" name="interest" value="{escape(interest)}">
 <div class="rules">{boxes}</div><button>Show my options</button></form>'''))
+    if no_attempts_left(email):
+        return limit_page()
     return HTMLResponse(page('''<h1>Rules and instructions</h1>
 <ul class="rules">
 <li>Sections: Maths, Logic, English, Stats</li>
 <li>Time: 1 hour 30 minutes</li>
+<li>You can take the test at most 3 times</li>
+<li>Harder questions carry more points</li>
 <li>The test submits itself when time ends</li>
 <li>Do not refresh or close the page</li>
 </ul>
@@ -159,11 +172,8 @@ def test():
         for n, item in enumerate(questions):
             key = f"{section}_{n}"
             slides += f'<div class="slide" hidden><h3>{section.title()}: Question {i+1}</h3><p>{escape(item["q"])}</p>'
-            if "options" in item:
-                for option in item["options"]:
-                    slides += f'<label class="option"><input type="radio" name="{key}" value="{option[0]}">{escape(option)}</label>'
-            else:
-                slides += f'<input type="text" name="{key}" placeholder="Type your answer" autocomplete="off">'
+            for option in item["options"]:
+                slides += f'<label class="option"><input type="radio" name="{key}" value="{option[0]}">{escape(option)}</label>'
             slides += '<label><input type="checkbox" class="review">Mark for review</label></div>'
             palette += f'<button type="button" class="box">{i+1}</button>'
             i += 1
@@ -196,12 +206,16 @@ async def result(request: Request):
     form = await request.form()
     percent, answers = {}, {}
     for section, questions in load("questions.json").items():
-        correct = 0
+        earned = total = 0
         for n, item in enumerate(questions):
             key = f"{section}_{n}"
             answers[key] = form.get(key, "").strip().lower()
-            correct += answers[key] == item["ans"]
-        percent[section] = round(correct / len(questions) * 100)
+            total += item["points"]
+            if answers[key] == item["ans"]:
+                earned += item["points"]
+        percent[section] = round(earned / total * 100)
+    if no_attempts_left(email):
+        return limit_page()
     result_id = save_result(email, name, stream, interest, percent, answers)
     return go(f"/done/{result_id}")
 
@@ -227,12 +241,9 @@ def review(request: Request, result_id: int):
             mine = answers.get(f"{section}_{n}", "")
             state = "skipped" if not mine else "right" if mine == item["ans"] else "wrong"
             slides += f'<div class="slide" hidden><h3>{section.title()}: Question {i+1}</h3><p>{escape(item["q"])}</p>'
-            if "options" in item:
-                for option in item["options"]:
-                    mark = "right" if option[0] == item["ans"] else "wrong" if option[0] == mine else ""
-                    slides += f'<div class="option {mark}">{escape(option)}</div>'
-            else:
-                slides += f'<div class="option {state}">Your answer: {escape(mine) or "not answered"}</div><div class="option right">Correct answer: {item["ans"]}</div>'
+            for option in item["options"]:
+                mark = "right" if option[0] == item["ans"] else "wrong" if option[0] == mine else ""
+                slides += f'<div class="option {mark}">{escape(option)}</div>'
             slides += f'<p><b>Solution:</b> {escape(item.get("solution", ""))}</p></div>'
             palette += f'<button type="button" class="box {state}">{i+1}</button>'
             i += 1

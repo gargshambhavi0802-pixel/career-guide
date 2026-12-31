@@ -1,19 +1,418 @@
 {
  "maths": [
-  {"q": "What is 15% of 200?", "ans": "30", "solution": "15/100 × 200 = 30"},
-  {"q": "At what simple interest rate per year will money double in 8 years? (number only)", "ans": "12.5", "solution": "Interest must be 100% in 8 years, so 100/8 = 12.5"},
-  {"q": "Convert 72 km/hr into m/s. (number only)", "ans": "20", "solution": "72 × 5/18 = 20"}
+  {
+   "q": "The roots of x² - 3x - 10 = 0 are:",
+   "options": [
+    "a) 5 and -2",
+    "b) -5 and 2",
+    "c) 5 and 2",
+    "d) -5 and -2"
+   ],
+   "ans": "a",
+   "points": 1,
+   "solution": "(x - 5)(x + 2) = 0"
+  },
+  {
+   "q": "What is the 11th term of the AP: -3, -1/2, 2, ...?",
+   "options": [
+    "a) 20",
+    "b) 22",
+    "c) 25",
+    "d) 28"
+   ],
+   "ans": "b",
+   "points": 2,
+   "solution": "d = 5/2, so -3 + 10 × 5/2 = 22"
+  },
+  {
+   "q": "Triangles ABC and PQR are similar, with areas 81 cm² and 49 cm². If an altitude of ABC is 4.5 cm, the corresponding altitude of PQR is:",
+   "options": [
+    "a) 2.5 cm",
+    "b) 4 cm",
+    "c) 3.5 cm",
+    "d) 5.8 cm"
+   ],
+   "ans": "c",
+   "points": 2,
+   "solution": "Sides are in the ratio 9:7, so 4.5 × 7/9 = 3.5"
+  },
+  {
+   "q": "The distance of point P(3, 4) from the origin is:",
+   "options": [
+    "a) 3",
+    "b) 4",
+    "c) 7",
+    "d) 5"
+   ],
+   "ans": "d",
+   "points": 1,
+   "solution": "√(9 + 16) = 5"
+  },
+  {
+   "q": "If θ is acute and sin θ = 3/5, then tan θ + sec θ is:",
+   "options": [
+    "a) 2",
+    "b) 3/2",
+    "c) 5/4",
+    "d) 7/4"
+   ],
+   "ans": "a",
+   "points": 2,
+   "solution": "tan θ = 3/4 and sec θ = 5/4, total 2"
+  },
+  {
+   "q": "Two cubes, each of volume 64 cm³, are joined end to end. The surface area of the cuboid is:",
+   "options": [
+    "a) 128 cm²",
+    "b) 160 cm²",
+    "c) 192 cm²",
+    "d) 144 cm²"
+   ],
+   "ans": "b",
+   "points": 3,
+   "solution": "8 × 4 × 4 cuboid: 2(32 + 16 + 32) = 160"
+  },
+  {
+   "q": "A card is drawn from a well-shuffled deck of 52 cards. The probability of a red face card is:",
+   "options": [
+    "a) 3/13",
+    "b) 1/26",
+    "c) 3/26",
+    "d) 1/13"
+   ],
+   "ans": "c",
+   "points": 1,
+   "solution": "6 red face cards: 6/52 = 3/26"
+  }
  ],
  "logic": [
-  {"q": "What comes next: 2, 4, 8, 16, ?", "options": ["a) 20", "b) 24", "c) 32", "d) 64"], "ans": "c", "solution": "Each number doubles: 16 × 2 = 32"},
-  {"q": "Which is the odd one out?", "options": ["a) apple", "b) mango", "c) carrot", "d) banana"], "ans": "c", "solution": "Carrot is a vegetable, the others are fruits."}
- ],
- "english": [
-  {"q": "What is the opposite of 'ancient'?", "options": ["a) old", "b) modern", "c) historic", "d) past"], "ans": "b", "solution": "Ancient means very old, so the opposite is modern."},
-  {"q": "She ___ to school every day.", "options": ["a) go", "b) goes", "c) going", "d) gone"], "ans": "b", "solution": "With 'she' in the simple present, we add -es: goes."}
+  {
+   "q": "Find the missing term: 5, 11, 23, 47, 95, ?",
+   "options": [
+    "a) 190",
+    "b) 189",
+    "c) 193",
+    "d) 191"
+   ],
+   "ans": "d",
+   "points": 1,
+   "solution": "Double and add 1"
+  },
+  {
+   "q": "If ROSE is written as TQUG, how is LEAF written?",
+   "options": [
+    "a) NGCH",
+    "b) MFBG",
+    "c) NGBH",
+    "d) OHDI"
+   ],
+   "ans": "a",
+   "points": 1,
+   "solution": "Each letter moves 2 ahead"
+  },
+  {
+   "q": "If PEN is coded as 755, how is CAT coded?",
+   "options": [
+    "a) 321",
+    "b) 312",
+    "c) 3120",
+    "d) 213"
+   ],
+   "ans": "b",
+   "points": 3,
+   "solution": "Add the digits of each letter's position: C = 3, A = 1, T = 20 gives 2"
+  },
+  {
+   "q": "A is B's sister. C is B's mother. D is C's father. E is D's mother. How is A related to D?",
+   "options": [
+    "a) Daughter",
+    "b) Grandmother",
+    "c) Granddaughter",
+    "d) Sister"
+   ],
+   "ans": "c",
+   "points": 3,
+   "solution": "C is A's mother and D is C's father"
+  },
+  {
+   "q": "A man walks 5 km South, turns left and walks 3 km, then turns left and walks 5 km. How far is he from the start, and in which direction?",
+   "options": [
+    "a) 5 km South",
+    "b) 3 km West",
+    "c) 8 km East",
+    "d) 3 km East"
+   ],
+   "ans": "d",
+   "points": 2,
+   "solution": "South and North cancel out, leaving 3 km East"
+  },
+  {
+   "q": "From point X, Rohit walks 15 m West, turns right and walks 10 m, then turns right and walks 15 m. In which direction is he from X?",
+   "options": [
+    "a) North",
+    "b) South",
+    "c) East",
+    "d) West"
+   ],
+   "ans": "a",
+   "points": 2,
+   "solution": "West and East cancel out, leaving 10 m North"
+  },
+  {
+   "q": "All pens are books. Some books are pencils. Conclusions: I. Some pens are pencils. II. Some pencils are books. Which follows?",
+   "options": [
+    "a) Only I",
+    "b) Only II",
+    "c) Both",
+    "d) Neither"
+   ],
+   "ans": "b",
+   "points": 3,
+   "solution": "'Some books are pencils' also means some pencils are books. I is not certain."
+  },
+  {
+   "q": "All cats are dogs. No dog is a rat. Conclusions: I. No cat is a rat. II. All dogs are cats. Which follows?",
+   "options": [
+    "a) Only I",
+    "b) Only II",
+    "c) Both",
+    "d) Neither"
+   ],
+   "ans": "a",
+   "points": 2,
+   "solution": "Cats are inside dogs, and no dog is a rat"
+  }
  ],
  "stats": [
-  {"q": "What is the average of 2, 4, 6, 8, 10?", "ans": "6", "solution": "Sum is 30, and 30/5 = 6"},
-  {"q": "What is the median of 3, 9, 1, 7, 5?", "ans": "5", "solution": "In order: 1, 3, 5, 7, 9. The middle one is 5."}
+  {
+   "q": "If the mode of a distribution is 80 and the mean is 110, the median is:",
+   "options": [
+    "a) 90",
+    "b) 95",
+    "c) 100",
+    "d) 105"
+   ],
+   "ans": "c",
+   "points": 2,
+   "solution": "Mode = 3 Median - 2 Mean, so Median = 100"
+  },
+  {
+   "q": "In the direct method, mean = Σfᵢxᵢ / Σfᵢ. What does xᵢ represent?",
+   "options": [
+    "a) Frequency",
+    "b) Class mark (midpoint)",
+    "c) Upper limit",
+    "d) Class width"
+   ],
+   "ans": "b",
+   "points": 1,
+   "solution": "xᵢ is the midpoint of each class"
+  },
+  {
+   "q": "In the assumed mean method (assumed mean a), the deviation dᵢ is:",
+   "options": [
+    "a) a - xᵢ",
+    "b) xᵢ + a",
+    "c) xᵢ / a",
+    "d) xᵢ - a"
+   ],
+   "ans": "d",
+   "points": 1,
+   "solution": "dᵢ = xᵢ - a"
+  },
+  {
+   "q": "The median class is the class whose cumulative frequency is:",
+   "options": [
+    "a) the first one equal to or above n/2",
+    "b) the highest",
+    "c) just below n/2",
+    "d) equal to n"
+   ],
+   "ans": "a",
+   "points": 2,
+   "solution": "It is where the running total reaches n/2"
+  },
+  {
+   "q": "The x-coordinate where the 'less than' and 'more than' ogives meet gives the:",
+   "options": [
+    "a) mean",
+    "b) median",
+    "c) mode",
+    "d) sum of frequencies"
+   ],
+   "ans": "b",
+   "points": 2,
+   "solution": "The curves meet at the median"
+  },
+  {
+   "q": "If every observation is multiplied by 3, the mean:",
+   "options": [
+    "a) stays the same",
+    "b) increases by 3",
+    "c) is multiplied by 3",
+    "d) is divided by 3"
+   ],
+   "ans": "c",
+   "points": 1,
+   "solution": "The sum becomes 3 times, so the mean does too"
+  },
+  {
+   "q": "Marks 0-10, 10-20, 20-30, 30-40, 40-50 have frequencies 3, 12, 20, 10, 5. The modal class is:",
+   "options": [
+    "a) 10-20",
+    "b) 30-40",
+    "c) 40-50",
+    "d) 20-30"
+   ],
+   "ans": "d",
+   "points": 1,
+   "solution": "20-30 has the highest frequency"
+  }
+ ],
+ "english": [
+  {
+   "q": "Choose the synonym of EPHEMERAL:",
+   "options": [
+    "a) permanent",
+    "b) transient",
+    "c) transparent",
+    "d) hostile"
+   ],
+   "ans": "b",
+   "points": 2,
+   "solution": "Both mean short-lived"
+  },
+  {
+   "q": "Choose the antonym of OBSTINATE:",
+   "options": [
+    "a) stubborn",
+    "b) aggressive",
+    "c) complex",
+    "d) yielding"
+   ],
+   "ans": "d",
+   "points": 2,
+   "solution": "Obstinate means stubborn"
+  },
+  {
+   "q": "What does 'to burn the midnight oil' mean?",
+   "options": [
+    "a) To work or study late into the night",
+    "b) To waste money on a lost cause",
+    "c) To start a sudden conflict",
+    "d) To celebrate lavishly"
+   ],
+   "ans": "a",
+   "points": 1,
+   "solution": "It means working late"
+  },
+  {
+   "q": "'Hardly had the train left the platform than the passengers realized they were on the wrong route.' What should replace 'than the passengers realized'?",
+   "options": [
+    "a) than the passengers realized",
+    "b) when the passengers realized",
+    "c) then the passengers realized",
+    "d) No improvement"
+   ],
+   "ans": "b",
+   "points": 2,
+   "solution": "'Hardly' pairs with 'when'"
+  },
+  {
+   "q": "She has been working on this project ____ last November.",
+   "options": [
+    "a) for",
+    "b) from",
+    "c) since",
+    "d) by"
+   ],
+   "ans": "c",
+   "points": 1,
+   "solution": "'Since' is used with a starting point"
+  },
+  {
+   "q": "His ______ remarks during the meeting offended several senior executives.",
+   "options": [
+    "a) laudable",
+    "b) facile",
+    "c) frugal",
+    "d) vitriolic"
+   ],
+   "ans": "d",
+   "points": 2,
+   "solution": "Vitriolic means bitterly harsh"
+  },
+  {
+   "q": "'Despite the rapid influx of digital automation in traditional manufacturing, craft-based artisan workshops have not only survived but thrived by marketing the tactile authenticity of hand-made goods.' What can be inferred?",
+   "options": [
+    "a) Automation will soon replace artisan workshops",
+    "b) Appreciation for authenticity can offset pressure from automation",
+    "c) Artisan workshops are technologically superior",
+    "d) Manufacturers no longer invest in digital tools"
+   ],
+   "ans": "b",
+   "points": 3,
+   "solution": "Workshops thrive because buyers value hand-made goods"
+  },
+  {
+   "q": "'Financial literacy is no longer a peripheral skill reserved for economists; it is a fundamental survival tool in an era of complex credit structures, digital currencies, and volatile investment markets.' The main theme is:",
+   "options": [
+    "a) Economists benefit most from financial systems",
+    "b) Digital currencies have made banking obsolete",
+    "c) Understanding finance is essential for everyone",
+    "d) Credit is becoming simpler"
+   ],
+   "ans": "c",
+   "points": 2,
+   "solution": "It says the skill is no longer only for specialists"
+  },
+  {
+   "q": "Had the board been more prudent, they ______ the heavy losses last quarter.",
+   "options": [
+    "a) would not suffer",
+    "b) would not have suffered",
+    "c) will not have suffered",
+    "d) had not suffered"
+   ],
+   "ans": "b",
+   "points": 2,
+   "solution": "Third conditional"
+  },
+  {
+   "q": "One word for 'a person indifferent to pleasure or pain':",
+   "options": [
+    "a) epicurean",
+    "b) ascetic",
+    "c) stoic",
+    "d) cynic"
+   ],
+   "ans": "c",
+   "points": 2,
+   "solution": "A stoic stays calm through both"
+  },
+  {
+   "q": "'While technological advancements have traditionally been framed as an unmitigated boon for democratic discourse, recent empirical studies suggest a paradox. As algorithmic curation becomes the primary gatekeeper of civic information, users are increasingly insulated within echo chambers, not due to a malicious intent to polarize, but as a natural byproduct of engagement-maximizing architecture.' The main implication is that algorithmic curation:",
+   "options": [
+    "a) deliberately forces extreme views",
+    "b) unintentionally separates people by ideology through engagement-driven design",
+    "c) has destroyed democratic institutions",
+    "d) solves polarization by filtering news"
+   ],
+   "ans": "b",
+   "points": 3,
+   "solution": "The passage says it is a byproduct, not intent"
+  },
+  {
+   "q": "Arrange: (P) Consequently, policymakers are redesigning urban green spaces to absorb runoff. (Q) Rapid urbanization has altered water cycles, sealing soil under concrete. (R) Without natural absorption, even moderate rain now causes flash floods. (S) This disruption prevents rainwater from reaching aquifers.",
+   "options": [
+    "a) Q-S-R-P",
+    "b) P-Q-R-S",
+    "c) Q-R-S-P",
+    "d) R-Q-S-P"
+   ],
+   "ans": "a",
+   "points": 3,
+   "solution": "Cause (Q), effect (S), result (R), response (P)"
+  }
  ]
 }

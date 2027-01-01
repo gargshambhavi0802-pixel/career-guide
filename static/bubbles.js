@@ -3,6 +3,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 // [name, size, ball colour, details]
 const data = [
+    ["Career", 1.7, "#854C27", "Explore your strengths, courses and exams to plan your career."],
   ["Class 10", 1.5, "#743F24", "Aptitude test, strong and weak areas, stream suggestions, roadmap and progress graphs."],
   ["Class 12", 1.5, "#743F24", "No aptitude test. Pick your subjects and explore your options."],
   ["Maths", 1, "#F5E9DC", "Class 10 test: numbers and problem solving."],
@@ -12,7 +13,13 @@ const data = [
   ["Courses", 1.15, "#F5E9DC", "Class 12: graduation courses such as BTech, MBBS and Law."],
   ["Exams", 1.15, "#C39063", "Class 12: JEE Main, NEET UG, CUET UG and CLAT, with practice links."],
   ["Colleges", 1.15, "#F5E9DC", "Class 12: college suggestions are coming soon."],
-  ["", 0.6, "#C39063"], ["", 0.5, "#854C27"], ["", 0.65, "#F5E9DC"], ["", 0.5, "#B67942"]
+  ["", 0.6, "#C39063"], ["", 0.5, "#854C27"], ["", 0.65, "#F5E9DC"], ["", 0.5, "#B67942"],
+    ...["Physics", "Chemistry", "Biology", "Economics", "Accounts", "History", "Psychology"].map((name, i) =>
+    [name, 0.9, ["#9C5E2B", "#F5E9DC", "#B67942"][i % 3], "A subject in Class 11 and 12."]),
+  ...["BTech", "MBBS", "BBA", "BCom", "Law", "Design", "BSc", "BA"].map((name, i) =>
+    [name, 0.95, ["#C39063", "#854C27", "#F5E9DC"][i % 3], "A course you can explore after Class 12."]),
+  ...[0.4, 0.6, 0.5, 0.7, 0.45, 0.55, 0.4, 0.65].map((size, i) =>
+    ["", size, ["#C39063", "#854C27", "#F5E9DC", "#B67942"][i % 4]])
 ];
 
 const area = document.getElementById("bubbles");
@@ -83,22 +90,27 @@ function resize() {
   const w = area.clientWidth, h = area.clientHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.position.z = Math.max(16, 20 / camera.aspect);
+  camera.position.z = Math.max(21, 28 / camera.aspect);
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize);
 resize();
 
 renderer.setAnimationLoop(time => {
+  const halfHeight = Math.tan(camera.fov * Math.PI / 360) * camera.position.z;
+  const halfWidth = halfHeight * camera.aspect;
+
   balls.forEach((ball, i) => {
     const { r, speed, phase } = ball.userData;
     const p = ball.position;
     speed.x -= p.x * 0.0004;
     speed.y -= p.y * 0.001;
     speed.z -= p.z * 0.003;
+
+    // scatter away from the ball under the mouse
     if (hovered && ball !== hovered) {
       gap.subVectors(p, hovered.position);
-      const near = r + hovered.userData.r + 1.2 - gap.length();
+      const near = 7 - gap.length();
       if (near > 0) speed.addScaledVector(gap.normalize(), near * 0.012);
     }
 
@@ -110,13 +122,17 @@ renderer.setAnimationLoop(time => {
         gap.normalize();
         p.addScaledVector(gap, overlap * 0.25);
         other.position.addScaledVector(gap, -overlap * 0.25);
-        speed.addScaledVector(gap, overlap * 0.005);
-        other.userData.speed.addScaledVector(gap, -overlap * 0.005);
       }
     }
+
     speed.multiplyScalar(0.85);
     if (ball === hovered) speed.set(0, 0, 0);
     p.add(speed);
+
+    // keep every ball inside the box
+    p.x = THREE.MathUtils.clamp(p.x, r - halfWidth, halfWidth - r);
+    p.y = THREE.MathUtils.clamp(p.y, r - halfHeight, halfHeight - r);
+
     ball.scale.setScalar(ball === hovered ? 1.1 : 1);
     ball.rotation.x = Math.sin(time / 2500 + phase) * 0.15;
     ball.rotation.y = Math.sin(time / 3000 + phase) * 0.35;

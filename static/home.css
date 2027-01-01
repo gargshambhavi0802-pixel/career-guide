@@ -45,3 +45,5 @@ footer p { margin: 2px; font-size: 14px; }
 #bubbles { height: 600px; background: radial-gradient(circle, #5a3018, #24130a); border-radius: 32px; cursor: pointer; overflow: hidden; }
 
 #bubbles { height: 460px; }
+
+#bubbles { height: 540px; }

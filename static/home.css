@@ -22,3 +22,12 @@ h2 { color: #743F24; font-size: 34px; }
 
 footer { position: fixed; bottom: 0; left: 0; width: 100%; background: #4A2816; padding: 10px 0; color: white; }
 footer p { margin: 2px; font-size: 14px; }
+
+/* tighter cards */
+.offer { padding: 12px 24px; }
+.offer h3 { margin: 6px 0; }
+.offer ul { margin: 6px 0; }
+.offer li { line-height: 1.7; }
+.card { padding: 12px; }
+.card h3 { margin: 4px 0; }
+.card p { margin: 4px 0; }

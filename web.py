@@ -41,6 +41,24 @@ def page(content, size=""):
 <link rel="stylesheet" href="/static/style.css?v=3"></head>
 <body><div class="card {size}">{content}</div></body></html>'''
 
+def auth_page(title, button, extra, other_link):
+    return f'''<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} - Career Guide</title>
+<link rel="stylesheet" href="/static/auth.css"></head>
+<body>
+<a class="brand" href="/"><span class="logo">CG</span> Career Guide</a>
+<div class="box">
+<h1>{title}</h1>
+<form method="post">
+<input type="email" name="email" placeholder="Email" required>
+<input type="password" name="password" placeholder="Password" {extra} required>
+<button>{button}</button>
+</form>
+<p>{other_link}</p>
+</div></body></html>'''
+
 def go(path):
     return RedirectResponse(path, status_code=303)
 
@@ -57,10 +75,8 @@ def home():
 # ---------- sign up, log in, log out ----------
 @app.get("/signup", response_class=HTMLResponse)
 def signup_page():
-    return page('''<h1>Sign up</h1><form action="/signup" method="post">
-<input type="email" name="email" placeholder="Email" required>
-<input type="password" name="password" placeholder="Password (8+ characters)" minlength="8" required>
-<button>Create account</button></form>''')
+    return auth_page("Sign up", "Create account", 'minlength="8"',
+                     'Already have an account? <a href="/login">Log in</a>')
 
 @app.post("/signup")
 def signup(request: Request, email: str = Form(), password: str = Form()):
@@ -71,10 +87,8 @@ def signup(request: Request, email: str = Form(), password: str = Form()):
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page():
-    return page('''<h1>Log in</h1><form action="/login" method="post">
-<input type="email" name="email" placeholder="Email" required>
-<input type="password" name="password" placeholder="Password" required>
-<button>Log in</button></form>''')
+    return auth_page("Log in", "Log in", "",
+                     'New here? <a href="/signup">Sign up</a>')
 
 @app.post("/login")
 def login(request: Request, email: str = Form(), password: str = Form()):

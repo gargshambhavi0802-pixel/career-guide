@@ -56,50 +56,46 @@ const balls = data.map(([name, r, colour, text]) => {
   return mesh;
 });
 
-const mouse = new THREE.Vector2(9, 9);
+const mouse = new THREE.Vector2();
 const ray = new THREE.Raycaster();
-const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-const point = new THREE.Vector3();
 const gap = new THREE.Vector3();
+let hovered = null;
 
-function aim(e) {
-  const box = area.getBoundingClientRect();
+function ballAt(e) {
+  const box = renderer.domElement.getBoundingClientRect();
   mouse.set((e.clientX - box.left) / box.width * 2 - 1, 1 - (e.clientY - box.top) / box.height * 2);
-}
-area.onpointermove = aim;
-area.onpointerleave = () => mouse.set(9, 9);
-area.onclick = e => {
-  aim(e);
   ray.setFromCamera(mouse, camera);
   const hit = ray.intersectObjects(balls)[0];
-  if (hit && hit.object.userData.text)
-    info.textContent = `${hit.object.userData.name}: ${hit.object.userData.text}`;
+  return hit && hit.object.userData.text ? hit.object : null;
+}
+
+area.onpointermove = e => {
+  hovered = ballAt(e);
+  area.style.cursor = hovered ? "pointer" : "default";
+};
+area.onpointerleave = () => hovered = null;
+area.onclick = e => {
+  const ball = ballAt(e);
+  if (ball) info.textContent = `${ball.userData.name}: ${ball.userData.text}`;
 };
 
 function resize() {
   const w = area.clientWidth, h = area.clientHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.position.z = Math.max(18, 22 / camera.aspect);
+  camera.position.z = Math.max(16, 20 / camera.aspect);
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize);
 resize();
 
 renderer.setAnimationLoop(time => {
-  ray.setFromCamera(mouse, camera);
-  ray.ray.intersectPlane(plane, point);
-
   balls.forEach((ball, i) => {
     const { r, speed, phase } = ball.userData;
     const p = ball.position;
-    speed.x -= p.x * 0.0006;
-    speed.y -= p.y * 0.0015;
-    speed.z -= p.z * 0.004;
-
-    gap.subVectors(p, point);
-    const near = r + 1.5 - gap.length();
-    if (near > 0) speed.addScaledVector(gap.normalize(), near * 0.02);
+    speed.x -= p.x * 0.0004;
+    speed.y -= p.y * 0.001;
+    speed.z -= p.z * 0.003;
 
     for (let j = i + 1; j < balls.length; j++) {
       const other = balls[j];
@@ -107,16 +103,17 @@ renderer.setAnimationLoop(time => {
       const overlap = r + other.userData.r - gap.length();
       if (overlap > 0) {
         gap.normalize();
-        p.addScaledVector(gap, overlap / 2);
-        other.position.addScaledVector(gap, -overlap / 2);
-        speed.addScaledVector(gap, overlap * 0.04);
-        other.userData.speed.addScaledVector(gap, -overlap * 0.04);
+        p.addScaledVector(gap, overlap * 0.25);
+        other.position.addScaledVector(gap, -overlap * 0.25);
+        speed.addScaledVector(gap, overlap * 0.005);
+        other.userData.speed.addScaledVector(gap, -overlap * 0.005);
       }
     }
-    speed.multiplyScalar(0.94);
+    speed.multiplyScalar(0.85);
     p.add(speed);
-    ball.rotation.x = Math.sin(time / 1500 + phase) * 0.25;
-    ball.rotation.y = Math.sin(time / 1900 + phase) * 0.5;
+    ball.scale.setScalar(ball === hovered ? 1.1 : 1);
+    ball.rotation.x = Math.sin(time / 2500 + phase) * 0.15;
+    ball.rotation.y = Math.sin(time / 3000 + phase) * 0.35;
   });
   renderer.render(scene, camera);
 });

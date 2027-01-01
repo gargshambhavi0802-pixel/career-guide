@@ -96,6 +96,11 @@ renderer.setAnimationLoop(time => {
     speed.x -= p.x * 0.0004;
     speed.y -= p.y * 0.001;
     speed.z -= p.z * 0.003;
+    if (hovered && ball !== hovered) {
+      gap.subVectors(p, hovered.position);
+      const near = r + hovered.userData.r + 1.2 - gap.length();
+      if (near > 0) speed.addScaledVector(gap.normalize(), near * 0.012);
+    }
 
     for (let j = i + 1; j < balls.length; j++) {
       const other = balls[j];
@@ -110,6 +115,7 @@ renderer.setAnimationLoop(time => {
       }
     }
     speed.multiplyScalar(0.85);
+    if (ball === hovered) speed.set(0, 0, 0);
     p.add(speed);
     ball.scale.setScalar(ball === hovered ? 1.1 : 1);
     ball.rotation.x = Math.sin(time / 2500 + phase) * 0.15;

@@ -119,24 +119,52 @@ def dashboard(request: Request):
     profile = get_profile(email)
     if profile is None:
         return go("/form")
-
-    charts = "<p>Take your first test to see your graphs.</p>"
+    name, level = profile[0], profile[1]
     rows = get_results(email)[::-1]   # oldest first
-    if rows:
-        data = json.dumps([{"date": row[3][:16], "scores": json.loads(row[1])} for row in rows])
-        charts = f'''<h3>Latest test</h3><canvas id="latest"></canvas>
-<h3>Your progress</h3><canvas id="progress"></canvas>
-<script type="application/json" id="data">{data}</script>
+
+    graphs, scripts = "", ""
+    if level == "12":
+        step = "<p>Click <b>Take test</b> to choose your subjects and see entrance exams.</p>"
+    elif not rows:
+        graphs = '''<div class="panel"><h3>Latest test</h3><p>No test yet</p></div>
+<div class="panel"><h3>Your progress</h3><p>No test yet</p></div>'''
+        step = "<p>Take your first test to discover your strengths.</p>"
+    else:
+        data = json.dumps([{"scores": json.loads(row[1])} for row in rows])
+        graphs = '''<div class="panel"><h3>Latest test</h3><canvas id="latest"></canvas></div>
+<div class="panel"><h3>Your progress</h3><canvas id="progress"></canvas></div>'''
+        scripts = f'''<script type="application/json" id="data">{data}</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="/static/dashboard.js"></script>'''
+        latest = json.loads(rows[-1][1])
+        weakest = min(latest, key=latest.get)
+        left = max(0, MAX_ATTEMPTS - len(rows))
+        step = f'''<p>Focus on <b>{weakest.title()}</b> ({latest[weakest]}%). {TIPS[weakest]}</p>
+<p>Attempts left: <b>{left}</b></p>'''
 
-    return HTMLResponse(page(f'''<h1>Hello {escape(profile[0])}</h1>
-<div class="menu">
-<a class="button" href="/take-test">Take test</a>
-<a class="button" href="/my-results">My results</a>
-<a class="button" href="/suggestions">Suggestions</a>
-<a class="button" href="/logout">Log out</a>
-</div>{charts}<a href="/form">Edit my details</a>''', "wide"))
+    return HTMLResponse(f'''<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard - Career Guide</title>
+<link rel="stylesheet" href="/static/dashboard.css"></head>
+<body>
+<aside>
+<button class="toggle" aria-label="Menu" onclick="document.body.classList.toggle('closed')">☰</button>
+<nav>
+<a href="/take-test">Take test</a>
+<a href="/my-results">My results</a>
+<a href="/suggestions">Suggestions</a>
+<a href="/logout">Log out</a>
+<a class="profile" href="/form">My profile</a>
+</nav>
+</aside>
+<main>
+<h1>Hello {escape(name)}</h1>
+<div class="graphs">{graphs}</div>
+<div class="panel"><h3>Your next step</h3>{step}</div>
+</main>
+{scripts}
+</body></html>''')
 
 # ---------- test ----------
 @app.get("/take-test")

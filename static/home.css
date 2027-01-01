@@ -1,61 +1,24 @@
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #FBF6F0;
-  font-family: "Segoe UI", Arial, sans-serif;
-  display: flex;
-  flex-direction: column;
-}
-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 24px 40px;
-}
-nav a {
-  padding: 10px 28px;
-  border: 2px solid #854C27;
-  border-radius: 8px;
-  color: #854C27;
-  text-decoration: none;
-  font-weight: 600;
-}
+body { margin: 0; padding-bottom: 90px; background: #FBF6F0 url("doodles.svg?v=2"); font-family: "Segoe UI", Arial, sans-serif; text-align: center; }
+nav { display: flex; justify-content: flex-end; gap: 16px; padding: 24px 40px; }
+nav a { padding: 10px 28px; border: 2px solid #854C27; border-radius: 8px; color: #854C27; text-decoration: none; font-weight: 600; }
 nav a.filled, nav a:hover { background: #854C27; color: white; }
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 0 20px 120px;
-}
+
+main { padding: 60px 20px 30px; }
 h1 { margin: 0; font-size: clamp(40px, 8vw, 88px); color: #743F24; }
-p { font-size: 22px; color: #9C5E2B; }
+main p { font-size: 22px; color: #854C27; }
+.start { display: inline-block; margin-top: 16px; padding: 16px 40px; background: #854C27; color: white; border-radius: 40px; text-decoration: none; font-size: 20px; font-weight: 600; }
 
-main { flex: none; min-height: 70vh; padding-bottom: 40px; }
-.start { margin-top: 16px; padding: 16px 40px; background: #854C27; color: white; border-radius: 40px; text-decoration: none; font-size: 20px; font-weight: 600; }
-.start:hover { background: #9C5E2B; }
-section { padding: 50px 20px; text-align: center; }
-h2 { color: #743F24; font-size: 32px; }
-.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1100px; margin: auto; }
-.card { flex: 1; min-width: 220px; max-width: 420px; background: white; border-top: 6px solid #B67942; border-radius: 12px; padding: 20px; }
-.card h3 { color: #854C27; }
-.card p { font-size: 17px; color: #4a3428; }
-footer { background: #743F24; text-align: center; padding: 24px 20px; }
-footer p { color: white; font-size: 15px; }
-
-/* smaller gap */
-main { min-height: 0; padding: 60px 20px 10px; }
 section { padding: 25px 20px; }
+h2 { color: #743F24; font-size: 34px; }
 
-/* doodle background */
-body { background: #FBF6F0 url("doodles.svg"); padding-bottom: 90px; }
+.offers, .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; max-width: 1100px; margin: auto; }
+.offer, .card { background: #743F24; color: white; border-radius: 28px; }
+.offer { flex: 1; min-width: 300px; padding: 24px 36px; text-align: left; }
+.offer h3 { font-size: 28px; text-align: center; }
+.offer li { font-size: 20px; line-height: 2; }
+.card { flex: 1; min-width: 220px; padding: 20px; }
+.card h3 { font-size: 24px; }
+.card p { font-size: 19px; }
 
-/* brown, rounder cards */
-.card { background: #743F24; border: none; border-radius: 28px; }
-.card h3, .card p { color: white; }
-
-/* footer always visible */
-footer { position: fixed; bottom: 0; left: 0; width: 100%; box-sizing: border-box; background: #4A2816; padding: 10px; }
+footer { position: fixed; bottom: 0; left: 0; width: 100%; background: #4A2816; padding: 10px 0; color: white; }
 footer p { margin: 2px; font-size: 14px; }

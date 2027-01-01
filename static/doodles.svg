@@ -1,14 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" fill="none" stroke="#B67942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">
-  <!-- bulb -->
-  <path d="M40 55c-9-7-12-14-12-20a17 17 0 0 1 34 0c0 6-3 13-12 20zM40 62h10M42 68h6"/>
-  <!-- book -->
-  <path d="M160 40q14-8 25 0q11-8 25 0v32q-14-8-25 0q-11-8-25 0zM185 40v32"/>
-  <!-- pencil -->
-  <path d="M95 150l35-35 12 12-35 35-16 4zM122 123l12 12"/>
-  <!-- star -->
-  <path d="M215 140l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>
-  <!-- graduation cap -->
-  <path d="M25 205l30-13 30 13-30 13zM39 212v13q16 10 32 0v-13M85 205v17"/>
-  <!-- question mark -->
-  <path d="M165 210a10 10 0 1 1 14 9q-4 3-4 9M175 238v1"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="620" fill="none" stroke="#B67942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+  <defs>
+    <path id="bulb" d="M-8 10c-14-10-9-32 8-32s22 22 8 32zM-7 16h14M-4 22h8"/>
+    <path id="book" d="M-25-14q14-8 25 0q11-8 25 0v30q-14-8-25 0q-11-8-25 0zM0-14v30"/>
+    <path id="pencil" d="M-22 20l5-16 30-30 11 11-30 30zM5-18l11 11"/>
+    <path id="star" d="M0-18l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/>
+    <path id="cap" d="M-30-6L0-19 30-6 0 7zM-16 1v13q16 10 32 0V1M30-6v18"/>
+    <path id="ask" d="M-9-10a10 10 0 1 1 14 9q-5 3-5 10M0 18v1"/>
+    <path id="atom" d="M-24 0a24 9 0 1 0 48 0a24 9 0 1 0-48 0M-12-21a9 24-30 1 0 24 42a9 24-30 1 0-24-42M0 0h1"/>
+    <path id="ruler" d="M-30-8h60v16h-60zM-18-8v7M-6-8v7M6-8v7M18-8v7"/>
+    <path id="plane" d="M-24-4L26-20 8 22-2 6zM-2 6L26-20"/>
+    <path id="maths" d="M-18-8h14M-11-15v14M6 2l12 12M18 2L6 14"/>
+    <path id="target" d="M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0M-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M0 0h1"/>
+  </defs>
+  <use xlink:href="#bulb" transform="translate(50 60) rotate(-18)"/>
+  <use xlink:href="#plane" transform="translate(205 35) rotate(8)"/>
+  <use xlink:href="#book" transform="translate(360 95) rotate(14)"/>
+  <use xlink:href="#star" transform="translate(495 45) scale(.7)"/>
+  <use xlink:href="#atom" transform="translate(565 160) rotate(20)"/>
+  <use xlink:href="#maths" transform="translate(140 150) rotate(-10)"/>
+  <use xlink:href="#cap" transform="translate(265 215) rotate(-15) scale(1.2)"/>
+  <use xlink:href="#ask" transform="translate(440 210) rotate(22)"/>
+  <use xlink:href="#ruler" transform="translate(60 275) rotate(38)"/>
+  <use xlink:href="#target" transform="translate(360 320) scale(.8)"/>
+  <use xlink:href="#pencil" transform="translate(530 310) rotate(-25)"/>
+  <use xlink:href="#star" transform="translate(190 330) rotate(18) scale(.55)"/>
+  <use xlink:href="#book" transform="translate(130 430) rotate(-20) scale(.8)"/>
+  <use xlink:href="#bulb" transform="translate(285 440) rotate(25) scale(.75)"/>
+  <use xlink:href="#plane" transform="translate(450 420) rotate(-30) scale(.8)"/>
+  <use xlink:href="#atom" transform="translate(45 525) rotate(-15)"/>
+  <use xlink:href="#maths" transform="translate(575 485) rotate(30) scale(.8)"/>
+  <use xlink:href="#cap" transform="translate(385 550) rotate(12) scale(.8)"/>
+  <use xlink:href="#ask" transform="translate(220 560) rotate(-22) scale(.8)"/>
 </svg>

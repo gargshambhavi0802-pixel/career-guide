@@ -47,3 +47,5 @@ footer p { margin: 2px; font-size: 14px; }
 #bubbles { height: 460px; }
 
 #bubbles { height: 540px; }
+
+body { background-image: url("doodles.svg?v=3"); }

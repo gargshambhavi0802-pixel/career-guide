@@ -5,3 +5,5 @@ body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; alig
 input, button { width: 100%; box-sizing: border-box; padding: 14px; margin: 10px 0; border: none; border-radius: 12px; font-size: 17px; }
 button { background: #C39063; color: #2d170a; font-weight: 700; cursor: pointer; }
 .box a { color: white; font-weight: 700; }
+
+body { background-image: url("doodles.svg?v=3"); }

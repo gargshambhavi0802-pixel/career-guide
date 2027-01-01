@@ -1,34 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="620" height="620" fill="none" stroke="#B67942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+  <style>
+    .a { animation: float 6s ease-in-out infinite; }
+    .b { animation: float 8s ease-in-out -3s infinite; }
+    text { fill: #B67942; stroke: none; font: 22px "Segoe Print", cursive; }
+    @keyframes float { 50% { transform: translateY(-9px); } }
+    @media (prefers-reduced-motion: reduce) { .a, .b { animation: none; } }
+  </style>
   <defs>
     <path id="bulb" d="M-8 10c-14-10-9-32 8-32s22 22 8 32zM-7 16h14M-4 22h8"/>
     <path id="book" d="M-25-14q14-8 25 0q11-8 25 0v30q-14-8-25 0q-11-8-25 0zM0-14v30"/>
-    <path id="pencil" d="M-22 20l5-16 30-30 11 11-30 30zM5-18l11 11"/>
-    <path id="star" d="M0-18l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/>
     <path id="cap" d="M-30-6L0-19 30-6 0 7zM-16 1v13q16 10 32 0V1M30-6v18"/>
-    <path id="ask" d="M-9-10a10 10 0 1 1 14 9q-5 3-5 10M0 18v1"/>
     <path id="atom" d="M-24 0a24 9 0 1 0 48 0a24 9 0 1 0-48 0M-12-21a9 24-30 1 0 24 42a9 24-30 1 0-24-42M0 0h1"/>
-    <path id="ruler" d="M-30-8h60v16h-60zM-18-8v7M-6-8v7M6-8v7M18-8v7"/>
-    <path id="plane" d="M-24-4L26-20 8 22-2 6zM-2 6L26-20"/>
-    <path id="maths" d="M-18-8h14M-11-15v14M6 2l12 12M18 2L6 14"/>
-    <path id="target" d="M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0M-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M0 0h1"/>
+    <path id="globe" d="M-20 0a20 20 0 1 0 40 0a20 20 0 1 0-40 0M-20 0h40M0-20q-18 20 0 40q18-20 0-40"/>
+    <path id="pin" d="M0 22C-22-4-14-22 0-22S22-4 0 22zM-5-7a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/>
+    <path id="compass" d="M-22 0a22 22 0 1 0 44 0a22 22 0 1 0-44 0M9-9L3 3-9 9-3-3z"/>
+    <path id="scale" d="M0-20v40M-12 20h24M-22-14h44M-22-14l-8 18h16zM22-14l-8 18h16z"/>
   </defs>
-  <use xlink:href="#bulb" transform="translate(50 60) rotate(-18)"/>
-  <use xlink:href="#plane" transform="translate(205 35) rotate(8)"/>
-  <use xlink:href="#book" transform="translate(360 95) rotate(14)"/>
-  <use xlink:href="#star" transform="translate(495 45) scale(.7)"/>
-  <use xlink:href="#atom" transform="translate(565 160) rotate(20)"/>
-  <use xlink:href="#maths" transform="translate(140 150) rotate(-10)"/>
-  <use xlink:href="#cap" transform="translate(265 215) rotate(-15) scale(1.2)"/>
-  <use xlink:href="#ask" transform="translate(440 210) rotate(22)"/>
-  <use xlink:href="#ruler" transform="translate(60 275) rotate(38)"/>
-  <use xlink:href="#target" transform="translate(360 320) scale(.8)"/>
-  <use xlink:href="#pencil" transform="translate(530 310) rotate(-25)"/>
-  <use xlink:href="#star" transform="translate(190 330) rotate(18) scale(.55)"/>
-  <use xlink:href="#book" transform="translate(130 430) rotate(-20) scale(.8)"/>
-  <use xlink:href="#bulb" transform="translate(285 440) rotate(25) scale(.75)"/>
-  <use xlink:href="#plane" transform="translate(450 420) rotate(-30) scale(.8)"/>
-  <use xlink:href="#atom" transform="translate(45 525) rotate(-15)"/>
-  <use xlink:href="#maths" transform="translate(575 485) rotate(30) scale(.8)"/>
-  <use xlink:href="#cap" transform="translate(385 550) rotate(12) scale(.8)"/>
-  <use xlink:href="#ask" transform="translate(220 560) rotate(-22) scale(.8)"/>
+  <g class="a">
+    <use xlink:href="#bulb" transform="translate(50 60) rotate(-18)"/>
+    <text transform="translate(120 45) rotate(-8)">a² + b² = c²</text>
+    <use xlink:href="#book" transform="translate(360 95) rotate(14)"/>
+    <use xlink:href="#globe" transform="translate(560 160)"/>
+    <text transform="translate(235 310) rotate(10)">E = mc²</text>
+    <use xlink:href="#scale" transform="translate(70 270) rotate(-8)"/>
+    <use xlink:href="#cap" transform="translate(475 300) rotate(12)"/>
+    <text transform="translate(40 445) rotate(-14)">1947</text>
+    <use xlink:href="#pin" transform="translate(330 450) rotate(15)"/>
+    <text transform="translate(440 545) rotate(8)">H₂O</text>
+  </g>
+  <g class="b">
+    <text transform="translate(460 60) rotate(12)">πr²</text>
+    <use xlink:href="#compass" transform="translate(245 120)"/>
+    <text transform="translate(60 170) rotate(9)">F = ma</text>
+    <use xlink:href="#atom" transform="translate(390 205) rotate(20)"/>
+    <text transform="translate(150 240) rotate(-10)">Σfx / Σf</text>
+    <use xlink:href="#globe" transform="translate(180 400) scale(.75)"/>
+    <text transform="translate(470 420) rotate(-12)">v = u + at</text>
+    <use xlink:href="#compass" transform="translate(570 500) scale(.8)"/>
+    <use xlink:href="#book" transform="translate(110 545) rotate(-20) scale(.8)"/>
+    <text transform="translate(240 565) rotate(-6)">sin²θ + cos²θ = 1</text>
+  </g>
 </svg>

@@ -31,3 +31,13 @@ footer p { margin: 2px; font-size: 14px; }
 .card { padding: 12px; }
 .card h3 { margin: 4px 0; }
 .card p { margin: 4px 0; }
+
+#bubbles { position: relative; height: 560px; max-width: 1000px; margin: auto; container-type: inline-size; }
+.bubble { position: absolute; width: max(calc(var(--s) * 1cqw), 64px); aspect-ratio: 1; border: none; border-radius: 50%; padding: 4px; font: 600 clamp(13px, 2cqw, 22px) "Segoe UI", sans-serif; cursor: pointer; box-shadow: 0 12px 20px #4a281640; transition: transform .25s, scale .25s; animation: float 6s ease-in-out infinite; }
+.bubble:hover { scale: 1.08; }
+.bubble.dark { background: radial-gradient(circle at 30% 25%, #b67942, #743F24 65%); color: white; }
+.bubble.mid { background: radial-gradient(circle at 30% 25%, #d9ab80, #9C5E2B 65%); color: white; }
+.bubble.light { background: radial-gradient(circle at 30% 25%, #fff3e6, #C39063 75%); color: #3b1f10; }
+.bubble.deco { min-width: 0; width: calc(var(--s) * 1cqw); padding: 0; cursor: default; }
+@keyframes float { 50% { translate: 0 -14px; } }
+#info { max-width: 600px; margin: 20px auto; padding: 16px 24px; background: white; border: 2px solid #B67942; border-radius: 20px; font-size: 19px; color: #4a2816; }

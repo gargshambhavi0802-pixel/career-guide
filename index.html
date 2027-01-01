@@ -24,7 +24,13 @@
     <div id="bubbles"></div>
     <div id="info" aria-live="polite">Start with Class 10 or Class 12.</div>
   </section>
-  <script src="/static/bubbles.js"></script>
+      <script type="importmap">
+  {"imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }}
+  </script>
+  <script type="module" src="/static/bubbles.js?v=4"></script>
 
   
 

@@ -41,3 +41,5 @@ footer p { margin: 2px; font-size: 14px; }
 .bubble.deco { min-width: 0; width: calc(var(--s) * 1cqw); padding: 0; cursor: default; }
 @keyframes float { 50% { translate: 0 -14px; } }
 #info { max-width: 600px; margin: 20px auto; padding: 16px 24px; background: white; border: 2px solid #B67942; border-radius: 20px; font-size: 19px; color: #4a2816; }
+
+#bubbles { height: 600px; background: radial-gradient(circle, #5a3018, #24130a); border-radius: 32px; cursor: pointer; overflow: hidden; }

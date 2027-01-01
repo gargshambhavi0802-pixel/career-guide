@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" fill="none" stroke="#B67942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">
+  <!-- bulb -->
+  <path d="M40 55c-9-7-12-14-12-20a17 17 0 0 1 34 0c0 6-3 13-12 20zM40 62h10M42 68h6"/>
+  <!-- book -->
+  <path d="M160 40q14-8 25 0q11-8 25 0v32q-14-8-25 0q-11-8-25 0zM185 40v32"/>
+  <!-- pencil -->
+  <path d="M95 150l35-35 12 12-35 35-16 4zM122 123l12 12"/>
+  <!-- star -->
+  <path d="M215 140l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z"/>
+  <!-- graduation cap -->
+  <path d="M25 205l30-13 30 13-30 13zM39 212v13q16 10 32 0v-13M85 205v17"/>
+  <!-- question mark -->
+  <path d="M165 210a10 10 0 1 1 14 9q-4 3-4 9M175 238v1"/>
+</svg>

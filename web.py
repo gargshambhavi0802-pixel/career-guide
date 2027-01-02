@@ -1,15 +1,18 @@
 import json
 import os
 import secrets
+from contextvars import ContextVar
 from html import escape
-from fastapi import FastAPI, Form, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from database import (save_result, get_results, create_user, check_user,
                       save_profile, get_profile)
+from extras import save_subjects, get_subjects, save_picture, get_picture
 
 app = FastAPI()
+current = ContextVar("current", default=(None, ""))
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.middleware("http")
@@ -18,6 +21,7 @@ async def require_login(request: Request, call_next):
     public = path in ["/", "/login", "/signup"] or path.startswith("/static")
     if not public and "email" not in request.session:
         return RedirectResponse("/login", status_code=303)
+    current.set((request.session.get("email"), path))
     return await call_next(request)
 
 app.add_middleware(SessionMiddleware, secret_key=os.environ.get("SECRET_KEY") or secrets.token_hex(32))
@@ -35,29 +39,41 @@ def load(filename):
     with open(filename, encoding="utf-8") as file:
         return json.load(file)
 
-def page(content, size=""):
+def sidebar(level, path):
+    links = [("/dashboard", "", "Dashboard")]
+    if level == "10":
+        links += [("/take-test", "", "Take test"), ("/my-results", "", "My results"),
+                  ("/suggestions", "", "Suggestions")]
+    links += [("/profile", "", "My profile"), ("/logout", "", "Log out")]
+    items = "".join(f'<a href="{url}" class="{"active" if url == path else ""}">{icon} <span>{text}</span></a>'
+                    for url, icon, text in links)
+    return f'''<aside class="sidebar"><div class="top"><b>Career Guide</b>
+<button type="button" aria-label="Menu" onclick="document.body.classList.toggle('closed')">☰</button></div>
+<nav>{items}</nav></aside>'''
+
+def page(content, size="", menu=True, plain=False):
+    email, path = current.get()
+    profile = get_profile(email) if email and menu else None
+    side = sidebar(profile[1], path) if profile else ""
+    body = content if plain else f'<div class="card {size}">{content}</div>'
+    if side:
+        body = f'{side}<div class="content">{body}</div>'
     return f'''<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>Career Guide</title>
-<link rel="stylesheet" href="/static/style.css?v=3"></head>
-<body><div class="card {size}">{content}</div></body></html>'''
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Guide</title>
+<link rel="stylesheet" href="/static/style.css?v=5">
+<link rel="stylesheet" href="/static/sidebar.css?v=1"></head>
+<body class="{"app" if side else ""}">{body}</body></html>'''
 
 def auth_page(title, button, extra, other_link):
     return f'''<!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} - Career Guide</title>
-<link rel="stylesheet" href="/static/auth.css"></head>
-<body>
-<a class="brand" href="/"><span class="logo">CG</span> Career Guide</a>
-<div class="box">
-<h1>{title}</h1>
-<form method="post">
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} - Career Guide</title><link rel="stylesheet" href="/static/auth.css?v=2"></head>
+<body><a class="brand" href="/"><span class="logo">CG</span> Career Guide</a>
+<div class="box"><h1>{title}</h1><form method="post">
 <input type="email" name="email" placeholder="Email" required>
 <input type="password" name="password" placeholder="Password" {extra} required>
-<button>{button}</button>
-</form>
-<p>{other_link}</p>
-</div></body></html>'''
+<button>{button}</button></form><p>{other_link}</p></div></body></html>'''
 
 def go(path):
     return RedirectResponse(path, status_code=303)
@@ -87,8 +103,7 @@ def signup(request: Request, email: str = Form(), password: str = Form()):
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page():
-    return auth_page("Log in", "Log in", "",
-                     'New here? <a href="/signup">Sign up</a>')
+    return auth_page("Log in", "Log in", "", 'New here? <a href="/signup">Sign up</a>')
 
 @app.post("/login")
 def login(request: Request, email: str = Form(), password: str = Form()):
@@ -102,16 +117,92 @@ def logout(request: Request):
     request.session.clear()
     return go("/")
 
-# ---------- details (asked once) and dashboard ----------
-@app.get("/form")
-def form_page():
-    return FileResponse("form.html")
+# ---------- details, profile, dashboard ----------
+SUBJECTS = ["physics", "chemistry", "maths", "biology", "english", "computer science",
+            "multimedia", "physical education", "accountancy", "business studies",
+            "economics", "history", "political science", "geography", "psychology"]
 
-@app.post("/start")
-def save_details(request: Request, name: str = Form(), level: str = Form(),
-                 stream: str = Form(), interest: str = Form()):
-    save_profile(request.session["email"], name, level, stream, interest)
+def options(values):
+    return "".join(f'<option value="{v}">{v.title()}</option>' for v in values)
+
+@app.get("/form", response_class=HTMLResponse)
+def choose_class():
+    return page('''<h1>Which class are you in?</h1>
+<a class="button" href="/form/10">Class 10</a><a class="button" href="/form/12">Class 12</a>''')
+
+@app.get("/form/{level}", response_class=HTMLResponse)
+def details_page(level: str):
+    if level == "10":
+        extra = '''<select name="stream"><option value="unsure">Stream you like: not sure</option>
+<option value="pcm">PCM</option><option value="pcb">PCB</option>
+<option value="commerce">Commerce</option><option value="arts">Arts</option></select>'''
+    elif level == "12":
+        boxes = "".join(f'<label><input type="checkbox" name="subjects" value="{x}"> {x.title()}</label><br>'
+                        for x in SUBJECTS)
+        extra = f'<p>Choose your 5 or 6 subjects</p><div class="rules">{boxes}</div>'
+    else:
+        return go("/form")
+    return page(f'''<h1>Class {level}</h1><form action="/form/{level}" method="post">
+<input name="name" placeholder="Your name" maxlength="40" required>{extra}
+<p>What do you like?</p><select name="interest">{options(["computers", "biology", "business", "art"])}</select>
+<button>Go to my dashboard</button></form>''')
+
+@app.post("/form/{level}")
+def save_details(request: Request, level: str, name: str = Form(), interest: str = Form(),
+                 stream: str = Form(default=""), subjects: list[str] = Form(default=[])):
+    email = request.session["email"]
+    if level not in ["10", "12"]:
+        return go("/form")
+    if level == "12":
+        if len(subjects) not in [5, 6]:
+            return HTMLResponse(page("<h1>Select 5 or 6 subjects</h1><a href='/form/12'>Try again</a>"))
+        save_subjects(email, subjects)
+    save_profile(email, name, level, stream, interest)
     return go("/dashboard")
+
+@app.get("/profile", response_class=HTMLResponse)
+def profile_page(request: Request):
+    email = request.session["email"]
+    profile = get_profile(email)
+    if profile is None:
+        return go("/form")
+    name, level = profile[0], profile[1]
+    photo = ('<img class="avatar" src="/picture" alt="Profile picture">' if get_picture(email)
+             else f'<div class="avatar">{escape(name[:1].upper())}</div>')
+    return page(f'''<h1>My profile</h1>{photo}
+<p><b>Username:</b> {escape(name)}</p><p><b>Class:</b> {level}</p><p><b>Email:</b> {escape(email)}</p>
+<form action="/picture" method="post" enctype="multipart/form-data">
+<input type="file" name="photo" accept="image/png,image/jpeg" required>
+<button>Change picture</button></form><a href="/form">Edit my details</a>''')
+
+@app.post("/picture")
+def upload_picture(request: Request, photo: UploadFile = File()):
+    data = photo.file.read(2_000_001)
+    kind = ("image/png" if data.startswith(b"\x89PNG") else
+            "image/jpeg" if data.startswith(b"\xff\xd8\xff") else None)
+    if kind is None or len(data) > 2_000_000:
+        return HTMLResponse(page("<h1>Use a JPG or PNG under 2 MB</h1><a href='/profile'>Back</a>"))
+    save_picture(request.session["email"], kind, data)
+    return go("/profile")
+
+@app.get("/picture")
+def picture(request: Request):
+    row = get_picture(request.session["email"])
+    return Response(row[1], media_type=row[0]) if row else Response(status_code=404)
+
+def class12_dashboard(email, name, interest):
+    subjects = get_subjects(email)
+    if not subjects:
+        return go("/form/12")
+    cards = ""
+    for exam in load("exams.json"):
+        if all(x in subjects for x in exam["needs"]) and interest in exam["interests"]:
+            cards += f'''<div class="panel"><h3>{exam["exam"]}</h3><p>Courses: {exam["courses"]}</p>
+<a href="{exam["practice"]}" target="_blank">Practice here</a></div>'''
+    return HTMLResponse(page(f'''<div class="dash"><h1>Hello {escape(name)}</h1>
+<div class="panel"><h3>Your subjects</h3><p>{escape(", ".join(subjects).title())}</p></div>
+<h2>Exams you can look at</h2><div class="graphs">{cards}</div>
+<p><small>Check the latest eligibility on the official website.</small></p></div>''', plain=True))
 
 @app.get("/dashboard")
 def dashboard(request: Request):
@@ -119,17 +210,12 @@ def dashboard(request: Request):
     profile = get_profile(email)
     if profile is None:
         return go("/form")
-    name, level = profile[0], profile[1]
-    rows = get_results(email)[::-1]   # oldest first
-
-    graphs, scripts = "", ""
+    name, level, stream, interest = profile
     if level == "12":
-        step = "<p>Click <b>Take test</b> to choose your subjects and see entrance exams.</p>"
-    elif not rows:
-        graphs = '''<div class="panel"><h3>Latest test</h3><p>No test yet</p></div>
-<div class="panel"><h3>Your progress</h3><p>No test yet</p></div>'''
-        step = "<p>Take your first test to discover your strengths.</p>"
-    else:
+        return class12_dashboard(email, name, interest)
+    rows = get_results(email)[::-1]
+    graphs, scripts, step = "", "", "<p>Take your first test to discover your strengths.</p>"
+    if rows:
         data = json.dumps([{"scores": json.loads(row[1])} for row in rows])
         graphs = '''<div class="panel"><h3>Latest test</h3><canvas id="latest"></canvas></div>
 <div class="panel"><h3>Your progress</h3><canvas id="progress"></canvas></div>'''
@@ -138,37 +224,10 @@ def dashboard(request: Request):
 <script src="/static/dashboard.js"></script>'''
         latest = json.loads(rows[-1][1])
         weakest = min(latest, key=latest.get)
-        left = max(0, MAX_ATTEMPTS - len(rows))
         step = f'''<p>Focus on <b>{weakest.title()}</b> ({latest[weakest]}%). {TIPS[weakest]}</p>
-<p>Attempts left: <b>{left}</b></p>'''
-
-    return HTMLResponse(f'''<!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard - Career Guide</title>
-<link rel="stylesheet" href="/static/dashboard.css"></head>
-<body>
-<aside>
-<div class="top">
-<span class="brand">Career Guide</span>
-<button class="toggle" aria-label="Menu" onclick="document.body.classList.toggle('closed')">☰</button>
-</div>
-<nav>
-<a class="active" href="/dashboard"> <span>Dashboard</span></a>
-<a href="/take-test"> <span>Take test</span></a>
-<a href="/my-results"> <span>My results</span></a>
-<a href="/suggestions"> <span>Suggestions</span></a>
-<a class="bottom" href="/form"> <span>My profile</span></a>
-<a href="/logout"> <span>Log out</span></a>
-</nav>
-</aside>
-<main>
-<h1>Hello {escape(name)}</h1>
-<div class="graphs">{graphs}</div>
-<div class="panel"><h3>Your next step</h3>{step}</div>
-</main>
-{scripts}
-</body></html>''')
+<p>Attempts left: <b>{max(0, MAX_ATTEMPTS - len(rows))}</b></p>'''
+    return HTMLResponse(page(f'''<div class="dash"><h1>Hello {escape(name)}</h1>
+<div class="graphs">{graphs}</div><div class="panel"><h3>Your next step</h3>{step}</div></div>{scripts}''', plain=True))
 
 # ---------- test ----------
 @app.get("/take-test")
@@ -179,17 +238,7 @@ def take_test(request: Request):
         return go("/form")
     name, level, stream, interest = profile
     if level == "12":
-        subjects = ["physics", "chemistry", "maths", "biology", "english",
-                    "computer science", "multimedia", "physical education",
-                    "accountancy", "business studies", "economics",
-                    "history", "political science", "geography", "psychology"]
-        boxes = "".join(
-            f'<label><input type="checkbox" name="subjects" value="{s}"> {s.title()}</label><br>'
-            for s in subjects)
-        return HTMLResponse(page(f'''<h1>Select your 5 or 6 subjects</h1>
-<form action="/exams" method="post">
-<input type="hidden" name="interest" value="{escape(interest)}">
-<div class="rules">{boxes}</div><button>Show my options</button></form>'''))
+        return go("/dashboard")
     if no_attempts_left(email):
         return limit_page()
     return HTMLResponse(page('''<h1>Rules and instructions</h1>
@@ -239,7 +288,7 @@ def test():
 <div class="panel">Question palette{palette}</div>
 <p><small>🟩 Answered 🟪 Review 🟧 Current ⬜ Unanswered</small></p>
 </div></div></form>
-<script src="/static/test.js?v=3"></script>''', "exam")
+<script src="/static/test.js?v=3"></script>''', "exam", menu=False)
 
 # ---------- results ----------
 @app.post("/result")
@@ -326,17 +375,3 @@ def suggestions(request: Request):
         steps = "".join(f"<li>{step}</li>" for step in info.get(course_name, []))
         html += f'<div class="suggestion"><h3>{course_name}: {match}/100</h3><ol>{steps}</ol></div>'
     return page(html + "<p><small>Suggestions only. Talk to a counsellor too.</small></p><a href='/dashboard'>Back</a>")
-
-@app.post("/exams", response_class=HTMLResponse)
-def show_exams(interest: str = Form(), subjects: list[str] = Form(default=[])):
-    if len(subjects) not in [5, 6]:
-        return page("<h1>Please select 5 or 6 subjects</h1><p>Press your browser's Back button.</p>")
-    html = "<h1>Exams you can look at</h1>"
-    for exam in load("exams.json"):
-        if all(s in subjects for s in exam["needs"]) and interest in exam["interests"]:
-            html += f'''<div class="suggestion"><h3>{exam["exam"]}</h3>
-<p>Courses: {exam["courses"]}</p>
-<a href="{exam["practice"]}" target="_blank">Practice here</a></div>'''
-    html += "<p><small>Check the latest eligibility on the official website.</small></p>"
-    html += "<a class='button' href='/dashboard'>Back to dashboard</a>"
-    return page(html)

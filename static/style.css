@@ -46,3 +46,15 @@ body:has(.exam) { margin: 0; padding: 0; }
 
 .exam .option.right, .exam .box.right { border: 1px solid #3c9d5b; background: #12351f; }
 .exam .option.wrong, .exam .box.wrong { border: 1px solid #d9534f; background: #3d1717; }
+
+/* brown theme */
+body { background: #FBF6F0 url("doodles.svg?v=3"); font-family: "Segoe UI", Arial, sans-serif; padding: 40px 16px; align-items: flex-start; }
+.card:not(.exam) { width: min(520px, 100%); box-sizing: border-box; border: 2px solid #B67942; border-radius: 32px; box-shadow: 0 16px 32px #4a281630; color: #3b1f10; }
+.card:not(.exam) h1, .card:not(.exam) h2, .card:not(.exam) h3 { color: #743F24; }
+.card:not(.exam) a:not(.button) { color: #854C27; font-weight: 600; }
+button, .button { background: #854C27; border-radius: 14px; font-size: 16px; font-weight: 700; }
+button:hover, .button:hover { filter: brightness(1.15); }
+input, select { border: 1px solid #C39063; border-radius: 12px; font-size: 16px; }
+input, progress { accent-color: #854C27; }
+.suggestion { background: #FBF6F0; border: 1px solid #C39063; border-radius: 18px; }
+.rules { line-height: 1.9; }

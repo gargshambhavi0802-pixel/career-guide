@@ -49,3 +49,18 @@ footer p { margin: 2px; font-size: 14px; }
 #bubbles { height: 540px; }
 
 body { background-image: url("doodles.svg?v=3"); }
+
+.boards { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; max-width: 1200px; margin: 30px auto; }
+.board { position: relative; width: 240px; min-height: 300px; padding: 30px 20px 20px; box-sizing: border-box; text-align: left; border-radius: 24px; background: linear-gradient(160deg, #854C27, #4A2816); border: 1px solid #C39063; box-shadow: 0 18px 30px #4a281650; color: white; transform: perspective(800px) rotateX(25deg) rotate(-6deg); transition: transform .8s; }
+.board:nth-child(even) { transform: perspective(800px) rotateX(25deg) rotate(6deg); }
+.board::before { content: ""; position: absolute; top: -8px; left: -10px; width: 70px; height: 20px; background: #F5E9DCd0; transform: rotate(-35deg); }
+#steps.show .board { transform: none; }
+.board h3 { margin: 0 0 16px; font-size: 24px; }
+.board ul { list-style: none; padding: 0; margin: 0; }
+.board li { padding: 10px 0; border-bottom: 1px solid #ffffff30; font-size: 17px; opacity: 0; translate: 0 12px; transition: .4s; }
+.board li.on { opacity: 1; translate: 0; }
+
+/* bullets and tick boxes */
+.board li { position: relative; padding-left: 28px; line-height: 1.4; }
+.board li::before { content: "•"; position: absolute; left: 6px; color: #F5E9DC; font-weight: bold; }
+.board .ticks li::before { content: "✓"; left: 0; top: 11px; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 13px; border-radius: 4px; background: #F5E9DC; color: #4A2816; }

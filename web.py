@@ -39,16 +39,32 @@ def load(filename):
     with open(filename, encoding="utf-8") as file:
         return json.load(file)
 
+ICONS = {
+    "Dashboard": "M3 11l9-8 9 8M5 10v10h14V10",
+    "Take test": "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3",
+    "My results": "M5 20v-7M12 20V5M19 20v-10",
+    "Suggestions": "M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z",
+    "My profile": "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1-9 15-9 16 0",
+    "Log out": "M10 4H4v16h6M9 12h11M16 8l4 4-4 4",
+}
+
+def icon(name, size=20):
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{ICONS[name]}"/></svg>')
+
 def sidebar(level, path):
-    links = [("/dashboard", "", "Dashboard")]
+    links = [("/dashboard", "Dashboard")]
     if level == "10":
-        links += [("/take-test", "", "Take test"), ("/my-results", "", "My results"),
-                  ("/suggestions", "", "Suggestions")]
-    links += [("/profile", "", "My profile"), ("/logout", "", "Log out")]
-    items = "".join(f'<a href="{url}" class="{"active" if url == path else ""}">{icon} <span>{text}</span></a>'
-                    for url, icon, text in links)
-    return f'''<aside class="sidebar"><div class="top"><b>Career Guide</b>
-<button type="button" aria-label="Menu" onclick="document.body.classList.toggle('closed')">☰</button></div>
+        links += [("/take-test", "Take test"), ("/my-results", "My results"),
+                  ("/suggestions", "Suggestions")]
+    links += [("/profile", "My profile"), ("/logout", "Log out")]
+    items = "".join(f'<a href="{url}" class="{"active" if url == path else ""}">{icon(text)}<span>{text}</span></a>'
+                    for url, text in links)
+    cap = ('<svg class="cap" width="56" height="56" viewBox="0 0 24 24" fill="#C39063">'
+           '<path d="M12 4L1 9l11 5 11-5zM5 13v4c4 3 10 3 14 0v-4l-7 3z"/></svg>')
+    return f'''<aside class="sidebar">
+<button type="button" aria-label="Menu" onclick="document.body.classList.toggle('closed')">←</button>
+<div class="top"><b>Career<br>Guide</b>{cap}</div>
 <nav>{items}</nav></aside>'''
 
 def page(content, size="", menu=True, plain=False):

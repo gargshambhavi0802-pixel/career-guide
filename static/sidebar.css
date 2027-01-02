@@ -20,3 +20,15 @@ body.app { margin: 0; padding: 0; display: flex; justify-content: flex-start; al
 /* profile and log out at the bottom */
 .sidebar nav { flex: 1; }
 .sidebar nav a[href="/profile"] { margin-top: auto; }
+
+/* new sidebar look */
+.sidebar { background: #4A2816; padding: 22px 0; }
+.sidebar button { align-self: flex-start; margin: 0 0 20px 18px; }
+.sidebar .top { padding: 0 24px; margin-bottom: 34px; font-size: 30px; line-height: 1.15; }
+.sidebar nav { gap: 2px; }
+.sidebar nav a { align-items: center; gap: 16px; padding: 13px 26px; border-radius: 0; font-size: 16px; }
+.sidebar nav a.active { background: #C39063; color: #2d170a; }
+.sidebar svg { flex-shrink: 0; }
+.closed .sidebar .cap { display: none; }
+.closed .sidebar button { transform: rotate(180deg); }
+.closed .sidebar .top { margin-bottom: 10px; }

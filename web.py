@@ -149,13 +149,17 @@ def dashboard(request: Request):
 <link rel="stylesheet" href="/static/dashboard.css"></head>
 <body>
 <aside>
+<div class="top">
+<span class="brand">Career Guide</span>
 <button class="toggle" aria-label="Menu" onclick="document.body.classList.toggle('closed')">☰</button>
+</div>
 <nav>
-<a href="/take-test">Take test</a>
-<a href="/my-results">My results</a>
-<a href="/suggestions">Suggestions</a>
-<a href="/logout">Log out</a>
-<a class="profile" href="/form">My profile</a>
+<a class="active" href="/dashboard"> <span>Dashboard</span></a>
+<a href="/take-test"> <span>Take test</span></a>
+<a href="/my-results"> <span>My results</span></a>
+<a href="/suggestions"> <span>Suggestions</span></a>
+<a class="bottom" href="/form"> <span>My profile</span></a>
+<a href="/logout"> <span>Log out</span></a>
 </nav>
 </aside>
 <main>
